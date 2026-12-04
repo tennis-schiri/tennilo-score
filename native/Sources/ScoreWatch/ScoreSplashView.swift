@@ -35,8 +35,8 @@ struct ScoreSplashView: View {
                 VStack {
                     Spacer()
                     Text("READY · SET · PLAY")
-                        .font(.system(size: 9, weight: .black))
-                        .kerning(1.4)
+                        .font(.system(size: 9, weight: .semibold))
+                        .kerning(1.0)
                         .foregroundStyle(.cyan.opacity(0.8))
                         .padding(.bottom, max(12, side * 0.07))
                 }

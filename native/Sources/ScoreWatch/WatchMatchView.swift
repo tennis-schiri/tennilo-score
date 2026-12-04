@@ -37,7 +37,7 @@ struct WatchMatchView: View {
             ScrollView {
                 VStack(spacing: 7) {
                     HStack {
-                        Text("TENNILO SCORE").font(.system(size: 9, weight: .black))
+                        Text("TENNILO SCORE").font(.system(size: 9, weight: .semibold))
                         Spacer(minLength: 4)
                         Text(session.match.phase == .matchTiebreak ? "MTB" : session.match.phase == .tiebreak ? "TB" : "\(copy.text(.set)) \(session.match.completed.count + 1)")
                             .font(.system(size: 9, weight: .bold))
@@ -45,7 +45,7 @@ struct WatchMatchView: View {
                             languageCode = languageCode == "de" ? "en" : "de"
                         }
                         .buttonStyle(.plain)
-                        .font(.system(size: 10, weight: .black))
+                        .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(homeColor)
                         .accessibilityLabel(copy.text(.changeLanguage))
                     }
@@ -147,12 +147,15 @@ struct WatchMatchView: View {
             .font(.system(size: 9, weight: .bold))
             .foregroundStyle(color)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text("\(session.match.sets[i])").font(.system(size: 10, weight: .medium))
-                Text("\(session.match.games[i])").font(.system(size: 18, weight: .heavy))
+                Text("\(session.match.sets[i])").font(.system(size: 10, weight: .medium)).monospacedDigit()
+                Text("\(session.match.games[i])").font(.system(size: 15, weight: .bold)).monospacedDigit()
             }
             .foregroundStyle(.white)
             Text(session.match.pointLabel(for: side))
-                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .font(.system(size: 18, weight: .heavy, design: .rounded))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
                 .foregroundStyle(color)
         }
         .frame(maxWidth: .infinity)
@@ -166,10 +169,11 @@ struct WatchMatchView: View {
         } label: {
             HStack(spacing: 6) {
                 Text(side == .a ? copy.text(.me) : copy.text(.opponent))
-                    .font(.system(size: 15, weight: .black))
+                    .font(.system(size: 15, weight: .bold))
                 Spacer(minLength: 0)
                 Text("+1")
-                    .font(.system(size: 17, weight: .black, design: .rounded))
+                    .font(.system(size: 17, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
             }
             .foregroundStyle(.black)
             .padding(.horizontal, 12)
@@ -210,9 +214,11 @@ struct WatchMatchView: View {
                 .multilineTextAlignment(.center)
             Text(finalResult)
                 .font(.system(size: 12, weight: .bold))
+                .monospacedDigit()
                 .multilineTextAlignment(.center)
             Text("\(copy.text(.duration)) \(elapsedTime)")
                 .font(.system(size: 11, weight: .medium))
+                .monospacedDigit()
             Text(copy.text(.tapToClose))
                 .font(.system(size: 9))
                 .foregroundStyle(.white.opacity(0.65))

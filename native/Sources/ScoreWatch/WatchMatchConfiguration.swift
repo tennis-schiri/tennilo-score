@@ -77,6 +77,7 @@ struct WatchMatchConfiguration: View {
                 HStack(alignment: .center, spacing: 5) {
                     Text("\(copy.text(.setupStep)) \(stepIndex + 1)/\(steps.count)")
                         .font(.system(size: 10, weight: .semibold))
+                        .monospacedDigit()
                         .foregroundStyle(.secondary)
                     Spacer(minLength: 2)
                     Button(languageCode.uppercased()) {
@@ -91,7 +92,7 @@ struct WatchMatchConfiguration: View {
                     .tint(accent)
 
                 Text(stepTitle)
-                    .font(.system(size: 17, weight: .heavy))
+                    .font(.system(size: 17, weight: .bold))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .fixedSize(horizontal: false, vertical: true)
@@ -251,7 +252,7 @@ struct WatchMatchConfiguration: View {
         if step == .summary {
             Button(action: startMatch) {
                 Text(copy.text(.startMatch))
-                    .font(.system(size: 13, weight: .black))
+                    .font(.system(size: 13, weight: .bold))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
