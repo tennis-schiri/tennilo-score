@@ -962,6 +962,16 @@ const $=id=>document.getElementById(id), clone=o=>JSON.parse(JSON.stringify(o));
 // Keep German source texts, then apply English at the presentation layer. This also
 // works for dynamically reconstructed score tables, histories, notices and statistics.
 const DEMO_TRANSLATIONS = [
+ ["6 Spiele","6 games"],
+ ["4 Spiele","4 games"],
+ ["1 Satz","1 set"],
+ ["Match-Tiebreak bis 10","Match tiebreak to 10"],
+ ["SPIELER / TEAM","PLAYER / TEAM"],
+ ["Alle Sätze ohne seitliches Scrollen","All sets without horizontal scrolling"],
+ ["Uhrzeit","Time"],
+ ["Menü","Menu"],
+ ["reguläre Tenniszählung inklusive Vorteil/No-Ad, Watch-interne Doppel-Aufstellung und Mixed-Entscheidungspunkt, farbige Satzstände, Tiebreak-Anzeige, Seitenwechsel-Hinweise und Watch-Rückgängig, Spiel- und Satzwechsel, Tiebreak (bei 6:6 bzw. 4:4), Match-Tiebreak im Entscheidungssatz, Aufschlagwechsel, Rückgängig, korrigierbaren aktuellen Spielstand und Matchverlauf.","Standard tennis scoring with advantage or no-ad, doubles lineups and mixed doubles deciding points on the watch, color-coded set scores, tiebreak display, change-of-ends reminders, undo on the watch, game and set transitions, tiebreaks at 6–6 or 4–4, a deciding match tiebreak, server changes, score correction, and match history."],
+ ["native Watch-App, echtes Offline-Speichern, Hardware-Tasten, Haptik und Watch/Handy-Synchronisierung.","a native watch app, full offline storage, hardware buttons, haptics, and watch-to-phone syncing."],
  ['Smartphone-Vorschau · iOS & Android','Smartphone preview · iOS & Android'],
  ['Smartphone-Menü öffnen','Open smartphone menu'],
  ['Smartphone-Navigation','Smartphone navigation'],
@@ -1225,11 +1235,19 @@ try{demoLang=localStorage.getItem('tennilo-score-demo-language')||(/^(de|en)/i.t
 catch(_){demoLang='de'}
 demoLang=demoLang==='en'?'en':'de';
 const localizedTexts=new WeakMap(),localizedAttrs=new WeakMap();
+// Translate only original matches, not the English text inserted by another entry.
+const demoTranslationMap=new Map([...DEMO_TRANSLATIONS].reverse());
+const demoWordChars='[\\p{L}\\p{M}\\p{N}\\p{Pc}]';
+const demoWordChar=/[\p{L}\p{M}\p{N}\p{Pc}]/u;
+const demoTranslationPattern=new RegExp(DEMO_TRANSLATIONS.map(([key])=>{
+ const escaped=key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const start=demoWordChar.test(key[0])?'(?<!'+demoWordChars+')':'';
+ const end=demoWordChar.test(key.at(-1))?'(?!'+demoWordChars+')':'';
+ return start+escaped+end;
+}).join('|'),'gu');
 function translateDemoString(src){
  if(demoLang!=='en'||!src.trim())return src;
- let out=src;
- for(const [de,en] of DEMO_TRANSLATIONS)if(out.includes(de))out=out.split(de).join(en);
- return out;
+ return src.replace(demoTranslationPattern,match=>demoTranslationMap.get(match));
 }
 function translateUI(){
  document.documentElement.lang=demoLang;
