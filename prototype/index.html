@@ -1241,13 +1241,26 @@ const demoWordChars='[\\p{L}\\p{M}\\p{N}\\p{Pc}]';
 const demoWordChar=/[\p{L}\p{M}\p{N}\p{Pc}]/u;
 const demoTranslationPattern=new RegExp(DEMO_TRANSLATIONS.map(([key])=>{
  const escaped=key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
- const start=demoWordChar.test(key[0])?'(?<!'+demoWordChars+')':'';
- const end=demoWordChar.test(key.at(-1))?'(?!'+demoWordChars+')':'';
- return start+escaped+end;
+ const end=demoWordChar.test(key[key.length-1])?'(?!'+demoWordChars+')':'';
+ return escaped+end;
 }).join('|'),'gu');
 function translateDemoString(src){
  if(demoLang!=='en'||!src.trim())return src;
- return src.replace(demoTranslationPattern,match=>demoTranslationMap.get(match));
+ // Check left boundaries without lookbehind for older Safari/WebKit.
+ demoTranslationPattern.lastIndex=0;
+ let match, result='', copied=0;
+ while((match=demoTranslationPattern.exec(src))){
+  const key=match[0], index=match.index;
+  const previous=src.charCodeAt(index-1);
+  const previousWidth=previous>=0xDC00&&previous<=0xDFFF&&src.charCodeAt(index-2)>=0xD800&&src.charCodeAt(index-2)<=0xDBFF?2:1;
+  if(index&&demoWordChar.test(key[0])&&demoWordChar.test(src.slice(index-previousWidth,index))){
+   demoTranslationPattern.lastIndex=index+(src.codePointAt(index)>0xFFFF?2:1);
+   continue;
+  }
+  result+=src.slice(copied,index)+demoTranslationMap.get(key);
+  copied=demoTranslationPattern.lastIndex;
+ }
+ return result+src.slice(copied);
 }
 function translateUI(){
  document.documentElement.lang=demoLang;
