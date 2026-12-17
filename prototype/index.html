@@ -751,7 +751,7 @@
 <div class="ww-nav"><button id="wwBack" type="button">← Zurück</button><button id="wwNext" type="button">Weiter →</button></div>
 <button id="wwCancel" type="button" class="ww-cancel hidden">← Zurück zum Match</button>
 <div class="ww-legacy" aria-hidden="true">  <div class="watch-config-desc">Unabhängig vom Handy konfigurieren</div>
-  <label>Matchart<select id="watchMode"><option value="single">Einzel</option><option value="double">Doppel</option><option value="mixed">Mixed</option></select></label>
+  <label>Matchart<select id="watchMode"><option value="single">Einzel</option><option value="nk4">NK4 · Einzel</option><option value="double">Doppel</option><option value="mixed">Mixed</option></select></label>
   <div class="watch-config-row"><label>Spieler A<input id="watchNameA" maxlength="18" value="Ich"></label><label>Spieler B<input id="watchNameB" maxlength="18" value="Gegner"></label></div>
   <div id="watchDoubles" class="hidden"><div class="watch-config-row"><label>Partner A<input id="watchPartnerA" maxlength="18" value="Partner"></label><label>Partner B<input id="watchPartnerB" maxlength="18" value="Gegner 2"></label></div></div>
   <div id="watchMixed" class="hidden"><div class="watch-config-row">
@@ -871,7 +871,7 @@
  <div id="phoneScoreTable" class="phone-score-table" aria-label="Alle Sätze ohne seitliches Scrollen"></div>
 </section>
 <div class="view" id="view-settings"><h3>Match konfigurieren</h3>
-<div class="config-section"><div class="field"><label for="mode">Spielart</label><select id="mode"><option value="single">Einzel</option><option value="double" selected>Doppel</option><option value="mixed">Mixed</option></select></div></div>
+<div class="config-section"><div class="field"><label for="mode">Spielart</label><select id="mode"><option value="single">Einzel</option><option value="nk4">NK4 · Einzel</option><option value="double" selected>Doppel</option><option value="mixed">Mixed</option></select></div></div>
 <div class="config-section phone-teams-config"><div class="config-section-title">Spieler / Teams</div><p class="phone-team-explainer">Jede farbige Karte ist ein Team. Die beiden Namen darin gehören zusammen.</p>
 <div class="phone-team-cards"><section class="phone-team-card team-a" aria-labelledby="phoneTeamATitle">
  <div class="phone-team-card-head"><strong id="phoneTeamATitle">TEAM A</strong><span>Diese beiden spielen zusammen</span></div>
@@ -921,7 +921,7 @@
  </select></div>
  </div></section></div>
 <p class="note hidden" id="mixedGenderNote">Für ein Mixed wird das Geschlecht des Partners automatisch ergänzt.</p></div>
-<div class="config-section"><div class="config-section-title">Matchformat</div><div class="two">
+<p id="nk4RulesNote" class="note hidden">NK4: 2 Gewinnsätze bis 4 Spiele, TB bei 3:3 bis 7, Entscheidungs-MTB bis 10, No-Ad, No-Let, 60 s Seitenwechsel.</p><div class="config-section"><div class="config-section-title">Matchformat</div><div class="two">
 <div class="field"><label for="sets">Matchformat</label><select id="sets"><option value="3">2 Gewinnsätze</option><option value="1">1 Satz</option><option value="5">3 Gewinnsätze</option></select></div>
 <div class="field"><label for="games">Spiele pro Satz</label><select id="games"><option value="6">6 Spiele</option><option value="4">4 Spiele</option></select></div>
 <div class="field"><label for="tiebreakTarget">Tiebreak</label><select id="tiebreakTarget"><option value="7">Bis 7</option><option value="10">Bis 10</option></select></div>
@@ -1222,6 +1222,8 @@ const DEMO_TRANSLATIONS = [
  ['10 Punkte','10 points'],
  ['Ergebnis','Result'],
  ['Für fortgeschrittene','For advanced'],
+ ['NK4 · Einzel','NK4 · Singles'],
+ ['NK4: 2 Gewinnsätze bis 4 Spiele, TB bei 3:3 bis 7, Entscheidungs-MTB bis 10, No-Ad, No-Let, 60 s Seitenwechsel.','NK4: best of 3, 4-game sets, TB at 3:3 to 7, deciding MTB to 10, no-ad, no-let, 60 s changeovers.'],
  ['Version','Version'],
  ['Simulation','Simulation'],
  ['kein veröffentlichter App-Build','not a released app build'],
@@ -1356,7 +1358,11 @@ function playerKey(t,i){return t+':'+i}
 function nameOf(key){if(!key)return '–';const [t,i]=key.split(':').map(Number);return person(t,i)}
 function teamOf(key){return Number(key.split(':')[0])}
 function otherTeam(t){return 1-t}
-function initConfig(){config={mode:$('mode').value==='single'?'single':'double',mixed:$('mode').value==='mixed',men:[$('genderplayerA').value==='m'?0:1,$('genderplayerB').value==='m'?0:1],sets:Number($('sets').value),games:Number($('games').value),deuce:$('deuce').value,finalset:$('finalset').value,tb:Number($('tiebreakTarget').value),tbEnds:$('tbEnds').value,names:[$('playerA').value.trim()||'Ich',$('playerB').value.trim()||'Gegner'],partners:[$('partnerA').value.trim()||'Partner',$('partnerB').value.trim()||'Gegner 2']}}
+function nk4Mode(value){return value==='nk4'}
+function singleMode(value){return value==='single'||nk4Mode(value)}
+const nk4Rules={sets:3,games:4,tb:7,deuce:'noad',finalset:'mtb',tbEnds:'6'};
+function isNK4(){return config?.format==='nk4'}
+function initConfig(){const nk4=nk4Mode($('mode').value);config={mode:singleMode($('mode').value)?'single':'double',mixed:$('mode').value==='mixed',men:[$('genderplayerA').value==='m'?0:1,$('genderplayerB').value==='m'?0:1],sets:Number($('sets').value),games:Number($('games').value),deuce:$('deuce').value,finalset:$('finalset').value,tb:Number($('tiebreakTarget').value),tbEnds:$('tbEnds').value,names:[$('playerA').value.trim()||'Ich',$('playerB').value.trim()||'Gegner'],partners:[$('partnerA').value.trim()||'Partner',$('partnerB').value.trim()||'Gegner 2']};if(nk4)Object.assign(config,nk4Rules,{format:'nk4',mixed:false})}
 
 /* Offline-first match archive. One IndexedDB record per match, including scoring state,
    undo snapshots and every point. All writes are serialized to avoid stale overwrites. */
@@ -1428,7 +1434,7 @@ function persistCurrentMatch(){
  });
 }
 function applyArchiveConfig(saved){
- const mode=saved.mode==='single'?'single':saved.mixed?'mixed':'double';
+ const mode=saved.format==='nk4'?'nk4':saved.mode==='single'?'single':saved.mixed?'mixed':'double';
  const fields={
   mode,playerA:saved.names[0],playerB:saved.names[1],
   partnerA:saved.partners[0],partnerB:saved.partners[1],
@@ -1539,7 +1545,7 @@ function renderArchiveList(){
    const wins=rec.state.winner;
    const start=rec.matchDateAt||rec.startedAt||rec.createdAt;
    return '<button type="button" class="archive-match'+(current?' active-match':'')+'" data-archive-open="'+esc(rec.id)+'">'+
-    '<span class="archive-head"><span>'+archiveDate(start)+' · '+(rec.config.mixed?'Mixed':rec.config.mode==='double'?'Doppel':'Einzel')+'</span>'+
+    '<span class="archive-head"><span>'+archiveDate(start)+' · '+(rec.config.format==='nk4'?'NK4':rec.config.mixed?'Mixed':rec.config.mode==='double'?'Doppel':'Einzel')+'</span>'+
     '<span class="archive-tag'+(rec.status!=='ongoing'?' finished':'')+'">'+status+'</span></span>'+
     [0,1].map(team=>'<span class="archive-team'+(wins===team?' winner':'')+'"><span>'+esc(archiveTeamName(rec.config,team))+'</span><strong>'+esc(score[team])+'</strong></span>').join('')+
     '<span class="archive-foot"><span>'+esc(rec.status==='ongoing'?'● LIVE / OFFLINE':rec.state.finishReason==='retirement'?'RET':'MATCH')+'</span><span>Details ›</span></span>'+
@@ -1611,6 +1617,7 @@ function renderArchiveDetail(rec){
 function validateImportRecord(data){
  if(!data||data.format!=='TENNILO-Score-Match-v1'||data.schemaVersion!==1||
   !data.config||!['single','double'].includes(data.config.mode)||
+  (data.config.format==='nk4'&&(data.config.mode!=='single'||data.config.mixed||Object.entries(nk4Rules).some(([k,v])=>data.config[k]!==v)))||
   !Array.isArray(data.config.names)||data.config.names.length!==2||
   !data.config.names.every(name=>typeof name==='string'&&name.length<=100)||
   !Array.isArray(data.config.partners)||data.config.partners.length!==2||
@@ -1714,7 +1721,7 @@ function chooseFirstServe(team){
  state.server=team;state.awaitingServe=false;
  started=Date.now();firstServeAt=started;state.setStartedAt=started;
  event(config.mode==='double'?'Match gestartet · Erstes Aufschlagteam: '+teamDisplayName(team):
-  'Match gestartet · Erster Aufschlag: '+config.names[team]);
+  (isNK4()?'NK4 · ':'')+'Match gestartet · Erster Aufschlag: '+config.names[team]);
  if(config.mode==='double')requestSetup();
  render();
 }
@@ -1745,14 +1752,14 @@ function retirementScore(){
  return scores.join(' · ');
 }
 function elapsed(){let n=Math.max(0,Math.floor((Date.now()-started)/1000));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
-function formatRestTime(start){const n=Math.max(0,Math.floor((Date.now()-start)/1000));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function formatRestTime(start,limit){const elapsed=Math.max(0,Math.floor((Date.now()-start)/1000));const n=limit==null?elapsed:Math.max(0,limit-elapsed);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function setRest(kind){
  clearTimeout(restBannerTimer);
- state.rest={kind,start:Date.now(),largeUntil:Date.now()+3000,showTimer:kind!=='side-brief'};
+ state.rest={kind,start:Date.now(),largeUntil:Date.now()+3000,showTimer:kind!=='side-brief',...(isNK4()&&(kind==='side'||kind==='both')?{limit:60}:{})};
  restBannerTimer=setTimeout(()=>{if(state&&state.rest&&Date.now()>=state.rest.largeUntil)renderRest()},3100);
 }
 function showDecisionBanner(){
- if(config.mode!=='double'||config.deuce!=='noad'||state.tb||state.finished||state.setupPending)return;
+ if((config.mode!=='double'&&!isNK4())||config.deuce!=='noad'||state.tb||state.finished||state.setupPending)return;
  const server=currentServer(),receiver=returner();
  const message=config.mixed
   ?(server&&receiver?nameOf(server)+' schlägt auf '+nameOf(receiver)+' auf':'Männer auf Männer · Frauen auf Frauen')
@@ -1770,7 +1777,7 @@ function renderRest(){
  const rest=state.rest,overlay=$('watchRestOverlay'),phase=$('matchphase');
  overlay.classList.toggle('hidden',!rest||Date.now()>=rest.largeUntil);
  if(!rest)return;
- const label=rest.kind==='both'?'SEITENWECHSEL\n+ SATZPAUSE':rest.kind==='set'?'SATZPAUSE':'SEITENWECHSEL',time=rest.showTimer?formatRestTime(rest.start):'';
+ const label=rest.kind==='both'?'SEITENWECHSEL\n+ SATZPAUSE':rest.kind==='set'?'SATZPAUSE':'SEITENWECHSEL',time=rest.showTimer?formatRestTime(rest.start,rest.limit):'';
  $('watchRestOverlayTitle').textContent=label;
  $('watchRestOverlayTime').textContent=time;
  $('watchRestOverlayTime').classList.toggle('hidden',!rest.showTimer);
@@ -1963,7 +1970,7 @@ function chooseSetup(index){
 }
 function beginNewSet(){state.games=[0,0];state.points=[0,0];state.deuceCount=0;state.setBallCount=[0,0];state.tb=false;state.mtb=false;state.tbStart=0;state.serveOrder=[];state.receiveDeuce=[null,null];state.setupCount=0;state.setupPending=false;if(config.finalset==='mtb'&&isFinal()){state.mtb=true;state.tb=true;state.tbFirstServer=state.server;event('Match-Tiebreak beginnt')}if(!state.finished&&config.mode==='double')requestSetup()}
 function setWinner(w,tbLoser=null){state.setDurations.push(Math.max(0,Date.now()-(state.setStartedAt||started)));let wasMTB=state.mtb;state.completed.push(wasMTB?[...state.points]:[...state.games]);state.completedTB.push(wasMTB?'mtb':tbLoser);state.sets[w]++;if(state.sets[w]>=Math.floor(config.sets/2)+1){state.finished=true;state.winner=w;state.matchEndedAt=Date.now();state.finishDismissed=false;state.tb=false;state.mtb=false;event(teamDisplayName(w)+(config.mode==='double'?' gewinnen das Match':' gewinnt das Match'))}else{state.setStartedAt=Date.now();beginNewSet()}}
-function gameWinner(w){state.deuceCount=0;const oldServer=servingTeam();state.games[w]++;state.points=[0,0];state.server=1-oldServer;state.sideChange=currentGame()%2===1;event('Spiel für '+teamDisplayName(w));let target=config.games,a=state.games[w],b=state.games[1-w];if(a>=target&&a-b>=2){event('Satz für '+teamDisplayName(w));setWinner(w)}else if(a===target&&b===target){state.tb=true;state.tbStart=currentGame()%4;state.tbFirstServer=oldServer===0?1:0;event('Tiebreak beginnt')}else if(config.mode==='double'&&state.setupCount<2)requestSetup()}
+function gameWinner(w){state.deuceCount=0;const oldServer=servingTeam();state.games[w]++;state.points=[0,0];state.server=1-oldServer;state.sideChange=currentGame()%2===1;event('Spiel für '+teamDisplayName(w));let target=config.games,a=state.games[w],b=state.games[1-w];if(a>=target&&(isNK4()||a-b>=2)){event('Satz für '+teamDisplayName(w));setWinner(w)}else if(a===target-(isNK4()?1:0)&&b===target-(isNK4()?1:0)){state.tb=true;state.tbStart=currentGame()%4;state.tbFirstServer=oldServer===0?1:0;event('Tiebreak beginnt')}else if(config.mode==='double'&&state.setupCount<2)requestSetup()}
 // A set/match ball exists only when the NEXT point would actually finish the set.
 function gameWinsWithNextPoint(team){
  const a=state.points[team],b=state.points[1-team];
@@ -1979,7 +1986,7 @@ function setBallFor(team){
  }
  if(!gameWinsWithNextPoint(team))return false;
  const gamesAfter=state.games[team]+1,other=state.games[1-team];
- return gamesAfter>=config.games&&gamesAfter-other>=2;
+ return gamesAfter>=config.games&&(isNK4()||gamesAfter-other>=2);
 }
 function matchBallFor(team){
  return setBallFor(team)&&state.sets[team]+1>=Math.floor(config.sets/2)+1;
@@ -2028,9 +2035,9 @@ function point(w){if(watchConfigOpen)return;if(state.decisionBanner&&Date.now()<
  if(state.sideChange&&!state.finished)event('↔ Seitenwechsel · '+historyScore());
  if(!state.finished){
   if(context.setEnd)setRest(state.sideChange?'both':'set');
-  else if(state.sideChange)setRest(context.tb||currentGame()===1?'side-brief':'side');
+  else if(state.sideChange)setRest(context.tb||(!isNK4()&&currentGame()===1)?'side-brief':'side');
  }
- if(config.mode==='double'&&config.deuce==='noad'&&!state.tb&&!state.finished&&!state.setupPending&&state.points[0]===3&&state.points[1]===3)showDecisionBanner();
+ if((config.mode==='double'||isNK4())&&config.deuce==='noad'&&!state.tb&&!state.finished&&!state.setupPending&&state.points[0]===3&&state.points[1]===3)showDecisionBanner();
  if(state.mtb&&config.mode==='double'&&!state.finished&&state.setupCount===1&&state.points[0]+state.points[1]===1){state.server=1-state.tbFirstServer;requestSetup()}render()}
 function displayPoints(){if(retirementActive())return state.tb?state.points.map(String):state.points.map(x=>['0','15','30','40','AD'][Math.min(4,x)]);if(state.tb||(state.finished&&state.completedTB[state.completedTB.length-1]==='mtb'))return state.points.map(String);if(state.finished)return ['–','–'];let p=state.points;if(Math.max(...p)===4)return p.map(x=>x===4?'AD':x===3?'40':['0','15','30','40'][x]);return p.map(x=>['0','15','30','40'][Math.min(x,3)])}
 function scoreParts(){const parts=state.completed.map((set,i)=>({text:set.join(':')+(state.completedTB[i]==='mtb'?' (MTB)':Number.isInteger(state.completedTB[i])?' ('+state.completedTB[i]+')':''),kind:set[0]>set[1]?'won':'lost'}));if(hasActiveSet()||!parts.length)parts.push({text:state.mtb?state.points.join(':')+' (MTB)':state.games.join(':'),kind:'current'});return parts}
@@ -2242,7 +2249,8 @@ $('watchRestOverlay').addEventListener('click',e=>{
 $('firstServeA').addEventListener('click',()=>chooseFirstServe(0));$('firstServeB').addEventListener('click',()=>chooseFirstServe(1));
 function undoAction(){if(!undo.length){note('Nichts zum Rückgängigmachen');return}let x=undo.pop();state=x.state;events=x.events||events.slice(Math.max(0,events.length-x.eventCount));clearTimeout(restBannerTimer);clearTimeout(decisionBannerTimer);if(state.decisionBanner&&Date.now()<state.decisionBanner.largeUntil)decisionBannerTimer=setTimeout(renderDecisionBanner,state.decisionBanner.largeUntil-Date.now()+100);if(state.rest&&Date.now()<state.rest.largeUntil)restBannerTimer=setTimeout(renderRest,state.rest.largeUntil-Date.now()+100);if(state.setupPending){state.setupPending=false;requestSetup()}render();note('Letzter Punkt rückgängig')}
 function watchModeFields(){
- const d=$('watchMode').value!=='single',m=$('watchMode').value==='mixed';
+ const nk4=nk4Mode($('watchMode').value),d=!singleMode($('watchMode').value),m=$('watchMode').value==='mixed';
+ if(nk4)for(const [id,value] of Object.entries({watchSets:'3',watchGames:'4',watchTB:'7',watchDeuce:'noad',watchFinal:'mtb'}))$(id).value=value;
  $('watchDoubles').classList.toggle('hidden',!d);
  $('watchMixed').classList.toggle('hidden',!m);
  $('watchFinalField').classList.toggle('hidden',$('watchSets').value==='1');
@@ -2253,13 +2261,14 @@ function watchWizardTeamName(team){
  const side=team===0?'A':'B';
  const name=$('watchName'+side).value.trim()||'Spieler '+side;
  const partner=$('watchPartner'+side).value.trim()||'Partner '+side;
- return $('watchMode').value==='single'?name:name+' / '+partner;
+ return singleMode($('watchMode').value)?name:name+' / '+partner;
 }
 function wwSteps(){
  const m=$('watchMode').value,a=['mode','nameA'];
- if(m!=='single')a.push('partnerA');
+ if(!singleMode(m))a.push('partnerA');
  a.push('nameB');
- if(m!=='single')a.push('partnerB');
+ if(!singleMode(m))a.push('partnerB');
+ if(nk4Mode(m))return [...a,'first','review'];
  a.push('sets','games','tb','deuce');
  if($('watchSets').value!=='1')a.push('final');
  return [...a,'first','review'];
@@ -2273,18 +2282,18 @@ function wwRender(){
  const titles={mode:'Welche Matchart?',nameA:'Spieler A eingeben · Team A',nameB:'Spieler B eingeben · Team B',partnerA:'Partner A eingeben · Team A',partnerB:'Partner B eingeben · Team B',sets:'Welches Matchformat?',games:'Wie viele Spiele pro Satz?',tb:'Tiebreak bis?',deuce:'No-Ad spielen?',final:'Entscheidung als Match-Tiebreak?',first:'Wer schlägt zuerst auf?',review:'Einstellungen prüfen'};
  $('wwProgress').textContent='SCHRITT '+(wwIndex+1)+' / '+steps.length;
  $('wwBar').style.width=(100*(wwIndex+1)/steps.length)+'%';
- $('wwTitle').textContent=k==='first'&&$('watchMode').value!=='single'?'Welches Team schlägt zuerst auf?':titles[k];
+ $('wwTitle').textContent=k==='first'&&!singleMode($('watchMode').value)?'Welches Team schlägt zuerst auf?':titles[k];
  const nameIds={nameA:'watchNameA',nameB:'watchNameB',partnerA:'watchPartnerA',partnerB:'watchPartnerB'};
  const opts={
- mode:['watchMode',[['single','Einzel'],['double','Doppel'],['mixed','Mixed']]],
+ mode:['watchMode',[['single','Einzel'],['nk4','NK4 · Einzel'],['double','Doppel'],['mixed','Mixed']]],
  sets:['watchSets',[['1','1 Satz'],['3','2 Gewinnsätze'],['5','3 Gewinnsätze']]],
  games:['watchGames',[['4','4 Spiele'],['6','6 Spiele']]],
  tb:['watchTB',[['7','7 Punkte'],['10','10 Punkte']]],
  deuce:['watchDeuce',[['adv','Nein · Vorteil'],['noad','Ja · No-Ad']]],
  final:['watchFinal',[['mtb','Ja · Match-Tiebreak'],['set','Nein · normaler Satz']]],
  first:['watchFirst',[
-   ['0',$('watchMode').value==='single'?watchWizardTeamName(0):'Team A · '+watchWizardTeamName(0)],
-   ['1',$('watchMode').value==='single'?watchWizardTeamName(1):'Team B · '+watchWizardTeamName(1)]
+   ['0',singleMode($('watchMode').value)?watchWizardTeamName(0):'Team A · '+watchWizardTeamName(0)],
+   ['1',singleMode($('watchMode').value)?watchWizardTeamName(1):'Team B · '+watchWizardTeamName(1)]
   ]]
  };
  let h='';
@@ -2297,14 +2306,15 @@ function wwRender(){
    ['m','w'].map(v=>'<button type="button" class="ww-gender-btn'+(selected===v?' on':'')+'" data-ww-gender="'+v+'" aria-pressed="'+(selected===v)+'"'+(partner?' disabled':'')+'>'+(v==='m'?'M':'W')+'</button>').join('')+'</div></div>':'';
   h='<input id="wwInput" class="ww-input" type="text" maxlength="18" data-watch-input="'+nameIds[k]+'" value="'+esc($(nameIds[k]).value)+'">'+genderButtons+'<div class="ww-note">'+(mixed&&partner?'Vom ersten Spieler automatisch übernommen':'Namen bearbeiten oder übernehmen')+'</div>';
  }else{
-  const d=$('watchMode').value!=='single',m=$('watchMode').value;
+  const d=!singleMode($('watchMode').value),m=$('watchMode').value;
   const names=(i)=>$(i?'watchNameB':'watchNameA').value+(d?' / '+$(i?'watchPartnerB':'watchPartnerA').value:'');
-  const rows=[['Matchart',m==='single'?'Einzel':m==='mixed'?'Mixed':'Doppel'],['Team A',names(0)],['Team B',names(1)],['Gewinnsätze',$('watchSets').selectedOptions[0].textContent],['Spiele/Satz',$('watchGames').value],['Tiebreak',$('watchTB').value],['No-Ad',$('watchDeuce').value==='noad'?'Ja':'Nein']];
+  const rows=[['Matchart',m==='nk4'?'NK4 · Einzel':m==='single'?'Einzel':m==='mixed'?'Mixed':'Doppel'],['Team A',names(0)],['Team B',names(1)],['Gewinnsätze',$('watchSets').selectedOptions[0].textContent],['Spiele/Satz',$('watchGames').value],['Tiebreak',$('watchTB').value],['No-Ad',$('watchDeuce').value==='noad'?'Ja':'Nein']];
   if($('watchSets').value!=='1')rows.push(['Entscheidungssatz',$('watchFinal').value==='mtb'?'Match-Tiebreak':'Normaler Satz']);
+  if(nk4Mode(m))rows.push(['Regeln','TB bei 3:3 · No-Let · 60 s']);
   rows.push([d?'Erstes Aufschlagteam':'Erster Aufschlag',names(Number($('watchFirst').value))]);
   h=rows.map(([a,b])=>'<div class="ww-row"><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>').join('');
  }
- if(k==='first'&&$('watchMode').value!=='single')h+='<div class="ww-note">Danach folgt die Wahl des tatsächlichen Aufschlägers.</div>';
+ if(k==='first'&&!singleMode($('watchMode').value))h+='<div class="ww-note">Danach folgt die Wahl des tatsächlichen Aufschlägers.</div>';
  $('wwBody').innerHTML=h;
  $('wwBack').classList.toggle('hidden',wwIndex===0);
  $('wwNext').classList.toggle('hidden',!nameIds[k]&&k!=='review');
@@ -2414,12 +2424,13 @@ function watchCorrectApply(){
  const points=[$('watchFixPointsA'),$('watchFixPointsB')].map(el=>Number(el.value));
  const server=Number($('watchFixServe').value);
  if(games.some((n)=>!Number.isInteger(n)||n<0||n>20)||points.some(n=>!Number.isInteger(n)||n<0||n>4)
-  ||points.every(n=>n===4)||(config.deuce==='noad'&&points.includes(4))){
+  ||points.every(n=>n===4)||(config.deuce==='noad'&&points.includes(4))
+  ||(isNK4()&&(games.some(n=>n>=4)||games.every(n=>n===3)&&points.some(Boolean)))){
   note('Ungültige Eingabe');return;
  }
  snapshot();state.games=games;state.points=points;state.server=server;
  state.finished=false;state.winner=null;state.finishDismissed=false;state.matchEndedAt=null;state.finishReason=null;state.retiredBy=null;
- state.tb=games.every(n=>n===config.games);state.mtb=false;
+ state.tb=games.every(n=>n===config.games-(isNK4()?1:0));state.mtb=false;
  state.tbFirstServer=state.tb?server:null;state.sideChange=false;
  event('Spielstand korrigiert');
  closeWatchMenu();render();note('Spielstand korrigiert');
@@ -2746,7 +2757,10 @@ function switchTab(t){
  if(t==='archive')refreshArchiveList();
 }
 function modeFields(){
- const doubles=$('mode').value!=='single',mixed=$('mode').value==='mixed';
+ const nk4=nk4Mode($('mode').value),doubles=!singleMode($('mode').value),mixed=$('mode').value==='mixed';
+ const fields={sets:'3',games:'4',tiebreakTarget:'7',deuce:'noad',finalset:'mtb',tbEnds:'6'};
+ for(const [id,value] of Object.entries(fields)){if(nk4)$(id).value=value;$(id).disabled=nk4;}
+ $('nk4RulesNote').classList.toggle('hidden',!nk4);
  document.querySelectorAll('.partner-field').forEach(el=>el.classList.toggle('hidden',!doubles));
  $('finalsetField').classList.toggle('hidden',Number($('sets').value)===1);
  $('mixedGenderNote').classList.toggle('hidden',!mixed);
