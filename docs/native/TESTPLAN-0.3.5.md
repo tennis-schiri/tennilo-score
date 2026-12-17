@@ -1,0 +1,10 @@
+# 0.3.5 (Build 44) – Watch-Icon: Build-Nachweis
+
+- Identische rahmenlose 1024x1024 RGB-Masterdatei aus 0.3.4, mit SHA-256 festgeschrieben. Nur ein Watch-AppIcon-Set, `ScoreWatchIconV035`, in Debug und Release.
+- Single Size (watchOS) statt manuell gepflegter Varianten. Xcode erzeugt alle Zielgroessen; Standalone Icon File Behavior = all.
+- Frischer DerivedData-Ordner wie bisher; signiertes eingebettetes Watch-Produkt wird vor beiden Installationen geprueft. Primary-Icon-Name muss stimmen. Mindestens eine kompilierte Icon-PNG in Launcher-Groesse (80–120 px) und alle identifizierten Primary-Icon-PNGs muessen dem Master visuell/pixelbasiert entsprechen. Toleranz fuer Skalierung und Farbraumkonvertierung: mittlerer absoluter RGB-Fehler <= 8/255 und maximal 8% der RGB-Kanaele mit Fehler >30/255 (48x48, sRGB).
+- Wenn keine passende PNG oder kein Nachweis vorliegt: Abbruch, keine Installation. Asset-Katalog-Report (wenn assetutil vorhanden), Master, kompilierte PNGs, Pixelreport, Plist, Xcode-Resultbundle und Geraete-JSON dauerhaft unter ~/Library/Logs/TENNILO-Score/Install-0.3.5-*/.
+- Installer aktualisiert wie vorher zuerst iPhone, dann Watch direkt aus demselben signierten Build; Versions-/Build-Readback auf beiden. Keine Deinstallation, keine Bundle-ID-Aenderung, keine Matchdatenloeschung.
+- Linux-Tests: Python-Installer mit simulierten Xcode-/Geraeteantworten (inkl. fehlender PNG, falscher Zuordnung, falschem Pixelreport, Marketing-only, fehlgeschlagenem Versionsabgleich), JS-Regressionen, Swift-Syntax und Offline-Zaehlkern. Der macOS-ImageIO-Pixelvergleich und die echte Xcode-Kompilierung koennen erst auf dem Mac ausgefuehrt werden.
+- Praxistest: Beide-Apps-aktualisieren.command; auf Erfolgszeile achten, dann Launcher-Icon visuell pruefen. Falls die Watch trotz nachgewiesenem Build weiterhin die alte Darstellung zeigt, einmal neu starten. Falls weiterhin falsch: Diagnoseordner sichern, nicht deinstallieren. watchOS-Launcher-Cache kann vom Installer weder ausgelesen noch garantiert invalidiert werden.
+- iPhone-Icon, internes Watch-Logo, Layout, Zaehlkern und Web-Demo unveraendert (ausser Versionsanzeige).

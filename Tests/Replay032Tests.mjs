@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const src=fs.readFileSync(new URL('../iPhone/PhoneContentView.swift',import.meta.url),'utf8');
+const script=src.match(/private static let bridgeJavaScript = #"""\n([\s\S]*?)\n"""#/)[1];
+const state={sets:[0,0],completed:[],games:[0,0],points:[0,0],server:0,awaitingServe:false,tb:false,mtb:false,finished:false,pointCount:0,setupPending:false};
+const cfg={mode:'single',mixed:false,names:['A','B'],partners:['A2','B2'],sets:3,games:6,deuce:'adv',tb:7,finalset:'mtb',tbEnds:'6'};
+const ctx=vm.createContext({window:{},currentMatchId:'m',state,config:cfg,setupStage:'server',chosenServer:null,undo:[],restBannerTimer:0,decisionBannerTimer:0,clearTimeout(){},archiveSnapshot:()=>({id:'m'}),tenniloDemoPresentation:()=>({}),document:{getElementById:()=>({addEventListener(){}})},setTimeout(){},setInterval(){}});
+vm.runInContext(script,ctx);
+let calls=0;ctx.window.TENNILO_NATIVE_ACTION=cmd=>{calls++;ctx.state.points[0]++;ctx.state.pointCount++;return 'applied'};
+const action={id:'a',matchID:'m',operation:'pointA',expected:structuredClone(state),expectedConfig:structuredClone(cfg)};
+let response=JSON.parse(ctx.window.TENNILO_NATIVE_REPLAY(action));assert.equal(response.result,'applied');assert.equal(response.snapshot.state.pointCount,1);assert.equal(response.record.id,'m');assert.equal(calls,1);
+response=JSON.parse(ctx.window.TENNILO_NATIVE_REPLAY(action));assert.match(response.result,/^blocked:/);assert.equal(calls,1);
+response=JSON.parse(ctx.window.TENNILO_NATIVE_REPLAY({...action,expected:structuredClone(state),expectedConfig:{...cfg,games:4}}));assert.match(response.result,/^blocked:/);assert.equal(calls,1);
+response=JSON.parse(ctx.window.TENNILO_NATIVE_REPLAY({...action,matchID:'other'}));assert.equal(response.result,'wrongMatch');assert.equal(calls,1);
+ctx.config={...cfg,format:'nk4'};assert.match(JSON.parse(ctx.window.TENNILO_NATIVE_REPLAY({...action,expected:structuredClone(state)})).result,/^blocked:/);assert.equal(calls,1);
+console.log('OK replay: causal snapshot, archive record, stale action, rule conflict, wrong match');

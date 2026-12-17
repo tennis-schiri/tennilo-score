@@ -1,0 +1,28 @@
+# TENNILO Score 0.2.13 (Build 33) – Matchanlage und laufende Einstellungen
+
+Basis: 0.2.12, gemeinsamer Installer. Original-Demo: `tennis-schiri/tennilo-score/prototype/index.html`, Revision `eb83b921bd366ae591d3161516f023f213c8e846`, Blob `54c8572643bc0b2dde4d56869229e4d6e4367c4b`. Die Website bleibt unverändert. Bundle-IDs, Companion-Einbettung, Signierung, Icons, bestehende Live-Match-Geometrie und gemeinsam genutzte Demo-Zähllogik bleiben erhalten.
+
+## Bedienung
+- Neues Match nur am iPhone (Einstellungen). Im laufenden Match führt der Menüpunkt Match-Einstellungen am iPhone zur Bearbeitung der bestehenden Konfiguration; im Einstellungs-Tab gibt es getrennte Aktionen für Bearbeiten und neues Match.
+- Auf der Watch erscheint im Zahnrad-Menü während eines laufenden Matches Match-Einstellungen. Eingabefelder für Namen/Partner und die Matchregeln entsprechen den Optionen der Original-Demo. Auf der Uhr gibt es weiterhin keinen Matchanlage-Assistenten und keinen Neustart eines Matches. Die Aufschlagwahl und Doppel-Aufstellung sind weiterhin Matchsteuerung und auf beiden Geräten vorhanden.
+- Die zentrale Demo-Engine validiert Änderungen atomar: Match-ID, Spielstand, Statistik, Verlauf und bisherige Sätze bleiben erhalten; ein Einstellungswechsel ist eine protokollierte, per UNDO rücknehmbare Aktion. Ein überholter Entwurf wird nicht angewendet, auch wenn ein Punkt oder eine andere Aktion während des Editierens eingegangen ist. Bei einer Ablehnung zeigt die Watch die Rückmeldung des iPhones an. Die Watch muss dazu verbunden sein.
+- Namen sind korrigierbar, Spielart und Mixed-Geschlechtszuordnung bleiben nach Matchstart fest. Regeländerungen werden nur zugelassen, wenn sie den vorhandenen Spielstand nicht widersprüchlich machen. Vorteil/No-Ad nur bei 0:0 eines regulären Spiels; Spiele pro Satz vor dem ersten gespielten Spiel und vor Punkten in diesem Spiel; Tiebreak-Ziel nicht während oder nach einem Satz-Tiebreak; Tiebreak-Seitenwechsel nur außerhalb eines Tiebreaks; Satzformat und Entscheidungssatz dürfen kein bereits beendetes Match oder eine nachträgliche Umwandlung des laufenden Satztyps erzeugen. Während der offenen Doppel-Aufstellung keine Konfigurationsänderung. Das sind bewusst konservative Grenzen dieser Version.
+- Die Original-Archivfunktionen bleiben erhalten; native Bestätigungsdialoge bei neuem Match/Löschen und iOS-Teilen-Menü für JSON-Export ergänzt. Ein tatsächlich gelöschtes Match wird nicht aus dem gleichnamigen nativen Notfall-Backup wiederhergestellt.
+
+## Installation
+Wie bei 0.2.12: entpacken, Projekt öffnen, bei beiden Targets Personal Team einstellen; iPhone und Watch verbinden/entsperren, `Beide-Apps-aktualisieren.command` ausführen. macOS-Gatekeeper-Freigabe nur für die geprüfte Skriptdatei, falls erforderlich. Keine App löschen. Erfolg des Installers erst bei 0.2.13 (33) auf beiden Geräten.
+
+## Test auf realen Geräten
+1. iPhone und Watch starten, Version in Über die Demo bzw. Verbindungsdiagnose prüfen. Match auf iPhone anlegen, keine Matchanlage auf der Watch. Einzel, Doppel und Mixed jeweils starten, Aufschlag und Doppel-Aufstellung auf der Uhr wählen.
+2. Auf Watch einen Punkt zählen, am iPhone vergleichen; UNDO in beide Richtungen prüfen. Kein neuer Match-ID beim Settings-Wechsel.
+3. Watch-Zahnrad > Match-Einstellungen: Namen ändern, übernehmen; auf iPhone und Watch prüfen. Vor erstem Punkt Matchformat, Spiele/Satz, Tiebreak-Optionen ändern. Aufschlag-/Doppel-Zuordnung bleibt erhalten. Bei 0:0 Vorteil/No-Ad umschalten; bei 40:40 muss ein unzulässiger Wechsel abgelehnt werden. Bei 6:6 dürfen TB-Ziel/Seitenwechsel nicht geändert werden. Vorhandene Sätze dürfen nicht überschrieben werden.
+4. Auf iPhone Match-Einstellungen öffnen, dieselben Änderungen übernehmen; Live-Stand, Statistik, Verlauf und Archiv prüfen. Entwurf öffnen und auf anderem Gerät Punkt vergeben: überholte Bearbeitung darf nicht übernommen werden. Abbrechen ohne Änderung. UNDO nach Settings-Änderung: alte Konfiguration, gleicher Punktstand. Danach normales UNDO.
+5. Match regulär und durch Aufgabe beenden, Pausen/Seitenwechsel/Entscheidungspunkt und Ergebnisdialog prüfen. Board im Querformat, Sprachwechsel, Archiv öffnen, JSON-Export über Teilen-Menü, JSON-Import und Wiederaufnahme prüfen. Löschen nur anhand eines entbehrlichen Testmatches: Abbrechen behält Daten, bestätigtes Löschen entfernt auch passende native Notfallkopie. Neue Matchanlage mit aktivem Match verlangt Bestätigung.
+6. Apps beenden und wieder öffnen. Archiv und laufendes Match prüfen; iPhone offline/Watch außer Reichweite, dann wieder verbinden. Keine vollständige unabhängige Watch-Zählung behaupten: die Uhr puffert Punktaktionen und zeigt bis zur Verarbeitung am iPhone den letzten bestätigten Stand.
+
+## Prüfungen in der Entwicklungsumgebung
+- 19 JavaScript-Mock-Tests der neuen Live-Settings-/Archiv-Brücke (inkl. Erhalt von Match-ID/Spielstand/Verlauf, Regelgrenzen, UNDO, veraltete Entwürfe, Export und Löschen).
+- NativePresentationTests.mjs: bestehende JS-Syntax- und Präsentations-/Weiterleitungs-Mocktests.
+- 5 InstallPairTests.py Mock-Tests; Version und Build 0.2.13 / 33.
+- 16 Smoke-Prüfungen des ursprünglichen Swift-MatchCore (nicht die aktive Demo-Engine).
+- Swift-Parser, plutil, Bash- und Python-Syntax erfolgreich. Kein Apple-SDK/Xcode in dieser Umgebung: vollständiger iOS/watchOS-Build, native UI/Archiv-Dialoge, echte Verbindung und visueller Vergleich noch auf Hardware zu prüfen. Demo-Datei weiterhin geprüfter Download beim ersten Start (Cache bleibt am ursprünglichen Speicherort). Keine vollständige Parität auf echten Geräten bestätigt.
