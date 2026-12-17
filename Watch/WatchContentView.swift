@@ -344,7 +344,9 @@ struct WatchContentView: View {
                 HStack(spacing: 4) {
                     Button { menuBack() } label: { Text("‹").font(.system(size: 20)).frame(width: 29, height: 29) }
                         .buttonStyle(.plain).background(hex(0x234058), in: RoundedRectangle(cornerRadius: 8)).opacity(menuPage == "Root" ? 0 : 1).disabled(menuPage == "Root")
-                    Text(menuTitle).font(.system(size: 13, weight: .heavy)).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                    Text(menuTitle).font(.system(size: 13, weight: .heavy))
+                        .lineLimit(2).minimumScaleFactor(0.65)
+                        .multilineTextAlignment(.center).frame(maxWidth: .infinity)
                     Button { menuOpen = false } label: { Text("✕").font(.system(size: 17)).frame(width: 29, height: 29) }
                         .buttonStyle(.plain).background(hex(0x234058), in: RoundedRectangle(cornerRadius: 8))
                 }
@@ -359,7 +361,7 @@ struct WatchContentView: View {
     private var menuTitle: String {
         switch menuPage {
         case "NewMatch": return word("Neues Match", "New match")
-        case "LiveSettings": return word("Match-Einstellungen", "Match settings")
+        case "LiveSettings": return word("Match-\nEinstellungen", "Match\nsettings")
         case "Correction": return word("Spielstand korrigieren", "Correct score")
         case "Retirement": return word("Aufgabe", "Retirement")
         case "RetirementConfirm": return word("Aufgabe bestätigen", "Confirm retirement")

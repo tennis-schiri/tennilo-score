@@ -37,3 +37,29 @@ console.log('OK: JS-Syntax, Demo-Projektion, Weiterleitung vorhandener Punkte, M
 assert.ok(scripts.menuPolishJavaScript.includes("getElementById('phoneMenuGear')"));
 assert.ok(scripts.menuPolishJavaScript.includes("stroke=\"currentColor\""));
 assert.ok(!fs.readFileSync(new URL("../Watch/WatchContentView.swift",import.meta.url),"utf8").includes('Text("⚙")'));
+
+// Native history note must remain accurate in both languages, including after a
+// language switch or an original-demo translation/render update.
+const note={textContent:'Die Punkte werden lokal auf diesem Gerät gespeichert. Noch keine Synchronisierung mit anderen Geräten.'};
+const root={lang:'de'};
+const observers=[];
+const noteContext=vm.createContext({
+ document:{documentElement:root,getElementById:id=>['phone','phoneMenu'].includes(id)?{}:null,
+  querySelector:selector=>selector==='#phoneHistoryPane > .note'?note:null},
+ MutationObserver:class{
+  constructor(callback){this.callback=callback;observers.push(this)}
+  observe(){}
+ }
+});
+const noteSetup=scripts.menuPolishJavaScript.split(' const gear=')[0]+'})();';
+vm.runInContext(noteSetup,noteContext);
+const deNote='Die Punkte werden lokal gespeichert und bei bestehender Verbindung zwischen dem gekoppelten iPhone und der Apple Watch synchronisiert.';
+const enNote='Points are stored locally and synchronized between the paired iPhone and Apple Watch when connected.';
+assert.equal(note.textContent,deNote);
+root.lang='en';observers[0].callback();assert.equal(note.textContent,enNote);
+note.textContent='Points are saved locally on this device. No cross-device synchronization yet.';observers[0].callback();assert.equal(note.textContent,enNote);
+root.lang='de';observers[0].callback();assert.equal(note.textContent,deNote);
+const watchSource=fs.readFileSync(new URL('../Watch/WatchContentView.swift',import.meta.url),'utf8');
+assert.ok(watchSource.includes('word("Match-\\nEinstellungen", "Match\\nsettings")'));
+assert.match(watchSource,/Text\(menuTitle\)[\s\S]*?\.lineLimit\(2\)\.minimumScaleFactor\(0\.65\)/);
+console.log('OK: native bilingual history note, language switching, Watch menu title wrapping');
