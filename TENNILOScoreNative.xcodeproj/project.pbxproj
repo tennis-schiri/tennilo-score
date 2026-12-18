@@ -11,6 +11,9 @@
  C00000000000000000000001 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineScore.swift; sourceTree = "<group>"; };
  C00000000000000000000002 = { isa = PBXBuildFile; fileRef = C00000000000000000000001; };
  C00000000000000000000003 = { isa = PBXBuildFile; fileRef = C00000000000000000000001; };
+        E00000000000000000000001 /* AppExtras.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppExtras.swift; sourceTree = "<group>"; };
+        E00000000000000000000002 /* AppExtras.swift in iPhone Sources */ = { isa = PBXBuildFile; fileRef = E00000000000000000000001; };
+        E00000000000000000000003 /* AppExtras.swift in Watch Sources */ = { isa = PBXBuildFile; fileRef = E00000000000000000000001; };
         B00000000000000000000005 /* DemoResources */ = { isa = PBXFileReference; lastKnownFileType = folder; path = DemoResources; sourceTree = "<group>"; };
         B00000000000000000000006 /* DemoResources in Resources */ = { isa = PBXBuildFile; fileRef = B00000000000000000000005; };
 		B00000000000000000000001 /* iPhone/Assets.xcassets */ = { isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -114,7 +117,7 @@
 		};
 		BC88156A302FB3944A227BBB /* group:Shared */ = {
 			isa = PBXGroup;
-			children = ( D00000000000000000000004, D00000000000000000000001, C00000000000000000000001, F2C916C69D7184762C358D11 /* file:Shared/DemoConnectivity.swift */, 0839F3FA44C85AA69BE29F68 /* file:Shared/MatchCore.swift */, 68C7730FC3CFDDB2A15B5679 /* file:Shared/MatchStore.swift */, );
+			children = ( E00000000000000000000001, D00000000000000000000004, D00000000000000000000001, C00000000000000000000001, F2C916C69D7184762C358D11 /* file:Shared/DemoConnectivity.swift */, 0839F3FA44C85AA69BE29F68 /* file:Shared/MatchCore.swift */, 68C7730FC3CFDDB2A15B5679 /* file:Shared/MatchStore.swift */, );
 			path = Shared;
 			sourceTree = "<group>";
 		};
@@ -144,7 +147,7 @@
 		A61872811295AF3F3AFF821A /* sources:phone */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ( C00000000000000000000002, 0A8BCA9D124865337A76D501 /* build:phone:Shared/DemoConnectivity.swift */, 9DBF6C9E50B28C824DCEC916 /* build:phone:Shared/MatchCore.swift */, 527A9DD295981D8D017A8261 /* build:phone:Shared/MatchStore.swift */, 296249547A89AD3964FDAC5F /* build:phone:iPhone/TENNILOScoreApp.swift */, 5DD97293CF33150DEF148FA8 /* build:phone:iPhone/PhoneContentView.swift */, );
+			files = ( E00000000000000000000002, C00000000000000000000002, 0A8BCA9D124865337A76D501 /* build:phone:Shared/DemoConnectivity.swift */, 9DBF6C9E50B28C824DCEC916 /* build:phone:Shared/MatchCore.swift */, 527A9DD295981D8D017A8261 /* build:phone:Shared/MatchStore.swift */, 296249547A89AD3964FDAC5F /* build:phone:iPhone/TENNILOScoreApp.swift */, 5DD97293CF33150DEF148FA8 /* build:phone:iPhone/PhoneContentView.swift */, );
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		BA09185FC188F2F247AEBD4A /* frameworks:phone */ = {
@@ -162,7 +165,7 @@
 		CFF858AE9A75CC3861CED9AF /* sources:watch */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ( C00000000000000000000003, 6CBEBBFEB08648AFE5D50020 /* build:watch:Shared/DemoConnectivity.swift */, 98EC55394719DDB0F3564B96 /* build:watch:Shared/MatchCore.swift */, 46D545F73E5F112125764852 /* build:watch:Shared/MatchStore.swift */, 869D6D70D9800D6F4422F07C /* build:watch:Watch/TENNILOScoreWatchApp.swift */, D628CAEBDD068676058067E0 /* build:watch:Watch/WatchContentView.swift */, );
+			files = ( E00000000000000000000003, C00000000000000000000003, 6CBEBBFEB08648AFE5D50020 /* build:watch:Shared/DemoConnectivity.swift */, 98EC55394719DDB0F3564B96 /* build:watch:Shared/MatchCore.swift */, 46D545F73E5F112125764852 /* build:watch:Shared/MatchStore.swift */, 869D6D70D9800D6F4422F07C /* build:watch:Watch/TENNILOScoreWatchApp.swift */, D628CAEBDD068676058067E0 /* build:watch:Watch/WatchContentView.swift */, );
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		ECA49D7E37865D18751C3E9E /* frameworks:watch */ = {
@@ -232,8 +235,8 @@
 					"INFOPLIST_KEY_CFBundleDisplayName" = "TENNILO Score";
 					"PRODUCT_BUNDLE_IDENTIFIER" = "de.tennilo.score";
 					"PRODUCT_NAME" = "$(TARGET_NAME)";
-                    "MARKETING_VERSION" = "0.4.3";
-                    "CURRENT_PROJECT_VERSION" = 49;
+                    "MARKETING_VERSION" = "0.4.4";
+                    "CURRENT_PROJECT_VERSION" = 50;
 					SDKROOT = iphoneos;
 					"SWIFT_VERSION" = "5.0";
 					"SWIFT_EMIT_LOC_STRINGS" = YES;
@@ -258,8 +261,8 @@
 					"INFOPLIST_KEY_CFBundleDisplayName" = "TENNILO Score";
 					"PRODUCT_BUNDLE_IDENTIFIER" = "de.tennilo.score";
 					"PRODUCT_NAME" = "$(TARGET_NAME)";
-                    "MARKETING_VERSION" = "0.4.3";
-                    "CURRENT_PROJECT_VERSION" = 49;
+                    "MARKETING_VERSION" = "0.4.4";
+                    "CURRENT_PROJECT_VERSION" = 50;
 					SDKROOT = iphoneos;
 					"SWIFT_VERSION" = "5.0";
 					"SWIFT_EMIT_LOC_STRINGS" = YES;
@@ -292,8 +295,8 @@
 					"INFOPLIST_KEY_CFBundleDisplayName" = "TENNILO Score";
 					"PRODUCT_BUNDLE_IDENTIFIER" = "de.tennilo.score.watchkitapp";
 					"PRODUCT_NAME" = "$(TARGET_NAME)";
-                    "MARKETING_VERSION" = "0.4.3";
-                    "CURRENT_PROJECT_VERSION" = 49;
+                    "MARKETING_VERSION" = "0.4.4";
+                    "CURRENT_PROJECT_VERSION" = 50;
 					SDKROOT = watchos;
 					"SWIFT_VERSION" = "5.0";
 					"SWIFT_EMIT_LOC_STRINGS" = YES;
@@ -322,8 +325,8 @@
 					"INFOPLIST_KEY_CFBundleDisplayName" = "TENNILO Score";
 					"PRODUCT_BUNDLE_IDENTIFIER" = "de.tennilo.score.watchkitapp";
 					"PRODUCT_NAME" = "$(TARGET_NAME)";
-                    "MARKETING_VERSION" = "0.4.3";
-                    "CURRENT_PROJECT_VERSION" = 49;
+                    "MARKETING_VERSION" = "0.4.4";
+                    "CURRENT_PROJECT_VERSION" = 50;
 					SDKROOT = watchos;
 					"SWIFT_VERSION" = "5.0";
 					"SWIFT_EMIT_LOC_STRINGS" = YES;

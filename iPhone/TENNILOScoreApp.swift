@@ -3,6 +3,6 @@ import SwiftUI
 
 @main struct TENNILOScoreApp: App {
     var body: some Scene {
-        WindowGroup { PhoneContentView() }
+        WindowGroup { ScoreStartupContainer { PhoneContentView() } }
     }
 }

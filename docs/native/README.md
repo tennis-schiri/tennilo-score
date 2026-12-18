@@ -1,3 +1,13 @@
+# TENNILO Score 0.4.4 (lokaler Build 50) — Anleitung, Intro, Versionslogbuch
+
+- Deutsch/Englisch: offline verfügbare A4-PDFs im iPhone-Menü, teilbar über das System; kompakte Anleitung im Watch-Menü.
+- Native Startanimation mit dem Original-TENNILO-Score-Logo für beide Geräte.
+- Versionshistorie mit tatsächlicher Bundle-Version und Buildnummer. Die zwei zuletzt korrigierten Anzeigeprobleme sind enthalten.
+- Keine Änderung am Scoring, Archiv, Bundle-ID oder Original-Web-Demo.
+- Gerätetest: `TESTPLAN-0.4.4.md`. Xcode Cloud vergibt seine eigene Buildnummer.
+
+## Frühere Stände
+
 # TENNILO Score 0.4.2 (Build 48) — erster offizieller TestFlight-Kandidat
 
 **Für TestFlight bitte direkt `TENNILOScoreNative.xcodeproj` öffnen.**

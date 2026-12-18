@@ -6,9 +6,11 @@ import SwiftUI
 
     var body: some Scene {
         WindowGroup {
-            WatchContentView()
-                .environmentObject(connectivity)
-                .task { connectivity.start() }
+            ScoreStartupContainer {
+                WatchContentView()
+                    .environmentObject(connectivity)
+                    .task { connectivity.start() }
+            }
         }
     }
 }

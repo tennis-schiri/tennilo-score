@@ -18,7 +18,7 @@ Der Ordner `native/` ist das ältere Swift-Prototyp-Projekt und wird für den Cl
 ## Versionierung und Export Compliance
 
 Der native Stand basiert auf 0.4.2 (48), dessen lokal korrigierte Fassung bereits erfolgreich archiviert, validiert und hochgeladen wurde.
-0.4.3 / lokaler Build 49 enthält keine Änderungen an der Matchlogik; Xcode Cloud vergibt seine eigene Buildnummer (in der Regel ab 1).
+0.4.4 / lokaler Build 50 ergänzt Startanimation, Offline-Kurzanleitung und Versionslogbuch, ohne Änderungen an der Matchlogik. Xcode Cloud vergibt seine eigene Buildnummer.
 Unterschiedliche Marketing-Versionen verhindern die Kollision mit 0.4.2 (48).
 
 Beide Targets enthalten `ITSAppUsesNonExemptEncryption = NO` als booleschen Wert in `Shared/AppInfo.plist`.

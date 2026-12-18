@@ -5,6 +5,7 @@ import WebKit
 import Combine
 import CryptoKit
 import UIKit
+import PDFKit
 
 private let appBackground = Color(red: 0.03, green: 0.06, blue: 0.11)
 
@@ -65,6 +66,9 @@ struct PhoneContentView: View {
             .padding(24)
             .presentationDetents([.medium, .large])
         }
+        .sheet(item: $host.extrasSheet) { page in
+            ScorePhoneExtras(page: page, english: host.extrasEnglish)
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { host.pushCurrentMatch() }
         }
@@ -107,6 +111,8 @@ private struct DemoWebView: UIViewRepresentable {
     @Published var loading = true
     @Published private(set) var demoMenuOpen = false
     @Published var showWatchStatus = false
+    @Published var extrasSheet: ScoreExtrasSheet?
+    @Published private(set) var extrasEnglish = false
     @Published private(set) var demoSourceStatus = "Wird geprüft"
     private static let demoRevision = "b66186a7ff6cd24086ce1c185b95902f9324cc4a"
     private static let demoBlob = "c2936177ce384ab72e784e287440ebf60d9b6912"
@@ -373,6 +379,11 @@ private struct DemoWebView: UIViewRepresentable {
             }
             return
         }
+        if type == "openExtras", let raw = body["page"] as? String, let page = ScoreExtrasSheet(rawValue: raw) {
+            extrasEnglish = body["english"] as? Bool ?? false
+            extrasSheet = page
+            return
+        }
         if type == "watchDiagnostics" {
             showWatchStatus = true
             return
@@ -454,8 +465,8 @@ private struct DemoWebView: UIViewRepresentable {
 
     // Native UI only: version follows the actual installed build, not the web demo.
     static var menuPolishScript: String {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.3"
-        let encoded = (try? JSONEncoder().encode(version)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"0.4.3\""
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.4"
+        let encoded = (try? JSONEncoder().encode(version)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"0.4.4\""
         return "const tenniloAppVersion = " + encoded + ";\n" + menuPolishJavaScript
     }
 
@@ -481,7 +492,8 @@ private struct DemoWebView: UIViewRepresentable {
  const gear=document.getElementById('phoneMenuGear');
  if(gear)gear.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.09a2 2 0 0 1 1 1.73v.5a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.73l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
  const style=document.createElement('style');
- style.textContent=`#phone .phone-gear{display:inline-flex!important;align-items:center;justify-content:center;color:#bde8ff!important;font-size:0!important}
+ style.textContent=`#phoneSplash,#watchSplash{display:none!important}
+ #phone .phone-gear{display:inline-flex!important;align-items:center;justify-content:center;color:#bde8ff!important;font-size:0!important}
  #phone .phone-gear svg{display:block;width:22px;height:22px;flex-shrink:0;pointer-events:none}
  #phone #phoneMenu{padding-top:max(76px,calc(env(safe-area-inset-top) + 22px))!important;padding-right:24px!important;padding-left:24px!important;padding-bottom:max(24px,env(safe-area-inset-bottom))!important}
  #phone #phoneMenu .phone-menu-head{grid-template-columns:44px minmax(0,1fr) 44px!important;align-items:center!important}
@@ -516,13 +528,31 @@ private struct DemoWebView: UIViewRepresentable {
    const value=document.documentElement.lang==='en'?row[2]:row[1];if(el.textContent!==value)el.textContent=value;
   });
   const about=menu.querySelector('.wm-about');
-  if(!about||menu.querySelector('#tenniloWatchDiagnostics'))return;
-  const b=document.createElement('button');b.type='button';b.id='tenniloWatchDiagnostics';b.className='watch-menu-action';
-  b.textContent=document.documentElement.lang==='en'?'Watch connection ›':'Watch-Verbindung ›';
-  b.addEventListener('click',()=>{try{window.webkit.messageHandlers.tenniloScore.postMessage({type:'watchDiagnostics'})}catch(e){}});
-  about.insertAdjacentElement('afterend',b);
+  if(!about)return;
+  const en=document.documentElement.lang==='en';
+  const actions=[
+   ['tenniloQuickGuide',en?'Quick guide ›':'Kurzanleitung ›','guide'],
+   ['tenniloReleaseLog',en?'Version history ›':'Versionslogbuch ›','log'],
+   ['tenniloWatchDiagnostics',en?'Watch connection ›':'Watch-Verbindung ›',null]
+  ];
+  let anchor=about;
+  for(const [id,title,page] of actions){
+   let b=menu.querySelector('#'+id);
+   if(!b){
+    b=document.createElement('button');b.type='button';b.id=id;b.className='watch-menu-action';
+    b.addEventListener('click',()=>{try{
+     window.webkit.messageHandlers.tenniloScore.postMessage(page
+      ?{type:'openExtras',page:page,english:document.documentElement.lang==='en'}
+      :{type:'watchDiagnostics'})
+    }catch(e){}});
+    anchor.insertAdjacentElement('afterend',b);
+   }
+   if(b.textContent!==title)b.textContent=title;
+   anchor=b;
+  }
  }
  new MutationObserver(()=>{visibility();diagnostics()}).observe(menu,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+ new MutationObserver(diagnostics).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  visibility();diagnostics();
  let lastBoard=false;
  function boardVisibility(){
@@ -990,4 +1020,69 @@ window.TENNILO_NATIVE_ACTION=function(command){
 };
 """#
 
+}
+
+// The original A4 guides are bundled as offline resources, not fetched at runtime.
+private struct ScorePhoneExtras: View {
+    let page: ScoreExtrasSheet
+    @State private var english: Bool
+    @Environment(\.dismiss) private var dismiss
+
+    init(page: ScoreExtrasSheet, english: Bool) {
+        self.page = page
+        _english = State(initialValue: english)
+    }
+
+    private func word(_ de: String, _ en: String) -> String { english ? en : de }
+    private var guideURL: URL? {
+        Bundle.main.url(forResource: english ? "TENNILO-Score-Quick-Start-Guide-A4" : "TENNILO-Score-Kurzanleitung-A4",
+                        withExtension: "pdf", subdirectory: "DemoResources")
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 12) {
+                Picker("Language", selection: $english) {
+                    Text("Deutsch").tag(false)
+                    Text("English").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+                if page == .guide {
+                    if let url = guideURL, let document = PDFDocument(url: url) {
+                        ScoreGuidePDF(document: document).id(url)
+                        ShareLink(item: url) {
+                            Label(word("PDF teilen / speichern", "Share / save PDF"), systemImage: "square.and.arrow.up")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .padding(.horizontal)
+                    } else {
+                        ContentUnavailableView(word("Anleitung nicht verfügbar", "Guide unavailable"), systemImage: "doc")
+                    }
+                } else {
+                    ScrollView { ScoreReleaseLogContent(english: english).padding() }
+                }
+            }
+            .padding(.vertical, 12)
+            .navigationTitle(page == .guide ? word("Kurzanleitung", "Quick guide") : word("Versionslogbuch", "Version history"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(word("Fertig", "Done")) { dismiss() } } }
+        }
+        .preferredColorScheme(.dark)
+    }
+}
+
+private struct ScoreGuidePDF: UIViewRepresentable {
+    let document: PDFDocument
+    func makeUIView(context: Context) -> PDFView {
+        let view = PDFView()
+        view.backgroundColor = UIColor(red: 0.06, green: 0.11, blue: 0.17, alpha: 1)
+        view.document = document
+        view.autoScales = true
+        view.displayMode = .singlePageContinuous
+        view.displayDirection = .vertical
+        return view
+    }
+    func updateUIView(_ view: PDFView, context: Context) { }
 }

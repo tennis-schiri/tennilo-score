@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PHONE = 'de.tennilo.score'
 WATCH = PHONE + '.watchkitapp'
-VERSION, BUILD = '0.4.3', '49'
+VERSION, BUILD = '0.4.4', '50'
 WATCH_ICON = 'ScoreWatchIconV035'
 WATCH_ICON_SHA256 = '72ce025e11bfc9f1c3e8ba44ab35a0f2ef90139c5decfd6c516b3d42eadf49d0'
 

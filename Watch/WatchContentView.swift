@@ -53,7 +53,7 @@ struct WatchContentView: View {
     @State private var newStep = 0
     @State private var liveDraft: LiveMatchSettings?
     @State private var liveDraftMatchID: String?
-    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.3" }
+    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.4" }
     private func word(_ de: String, _ en: String) -> String { english ? en : de }
 
     var body: some View {
@@ -369,6 +369,8 @@ struct WatchContentView: View {
         case "Imprint": return word("Impressum", "Imprint")
         case "Privacy": return word("Datenschutz", "Privacy")
         case "Notice": return word("Testhinweise", "Demo notices")
+        case "Guide": return word("Kurzanleitung", "Quick guide")
+        case "Versions": return word("Versionslogbuch", "Version history")
         case "About": return word("Über die Demo", "About the demo")
         case "Connection": return word("Verbindungsstatus", "Connection status")
         default: return word("Menü", "Menu")
@@ -404,6 +406,10 @@ struct WatchContentView: View {
         case "Notice":
             Text(word("Native Testversion. Punktstände und Regeln bitte unabhängig prüfen. Nicht als alleinige Anzeige bei offiziellen Matches nutzen.", "Native test build. Verify scores and rules independently. Do not use as the sole record for official matches.")).font(.system(size: 11)).foregroundStyle(hex(0xd5e6f0))
             Text("© 2026 TENNILO · Michael Wiedeck").font(.system(size: 10))
+        case "Guide":
+            ScoreWatchGuide(english: english)
+        case "Versions":
+            ScoreReleaseLogContent(english: english)
         case "About":
             Text("TENNILO Score · v\(version)").font(.system(size: 11, weight: .heavy))
             Text(word("Original-Demo-Zähllogik auf dem iPhone. Native Watch-Anzeige.", "Original demo scoring engine on iPhone. Native Watch display.")).font(.system(size: 11)).foregroundStyle(hex(0xd5e6f0))
@@ -444,6 +450,8 @@ struct WatchContentView: View {
                 if let s = link.snapshot?.state, !s.awaitingServe, !s.finished { retirementTeam = nil; menuPage = "Retirement" }
                 else { phoneAction = word("Match wegen Aufgabe beenden", "End match by retirement") }
             }
+            menuRow(word("Kurzanleitung", "Quick guide")) { menuPage = "Guide" }
+            menuRow(word("Versionslogbuch", "Version history")) { menuPage = "Versions" }
             menuRow(word("Rechtliches", "Legal information")) { menuPage = "Legal" }
             menuRow(word("Über die Demo", "About the demo") + " · v" + version) { menuPage = "About" }
             menuRow(word("Verbindungsstatus", "Connection status")) { menuPage = "Connection" }
