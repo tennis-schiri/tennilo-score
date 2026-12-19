@@ -95,13 +95,16 @@ private struct ScoreLaunchIntro: View {
 
 struct ScoreReleaseLogContent: View {
     let english: Bool
-    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.6" }
+    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.7" }
     private var build: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "–" }
     private func word(_ de: String, _ en: String) -> String { english ? en : de }
 
     // New releases are added at the top; older entries remain visible.
     private var releases: [(String, [String])] {
         [
+            ("0.4.7", [
+                word("Tennisschläger statt Badminton-Symbol für den Rückschläger.", "Tennis racket instead of the badminton icon for the receiver.")
+            ]),
             ("0.4.6", [
                 word("Neues Match startet mit 0:0; vorheriger Spielstand bleibt im Archiv.", "New matches start at 0:0; previous scores remain in the archive."),
                 word("Warm-up startet sichtbar mit eigener Uhr und Matchstart-Button.", "Warm-up opens a dedicated clock with a start match button.")

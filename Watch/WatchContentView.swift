@@ -59,7 +59,7 @@ struct WatchContentView: View {
     @State private var coinSide: String? = nil
     @State private var liveDraft: LiveMatchSettings?
     @State private var liveDraftMatchID: String?
-    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.6" }
+    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.7" }
     private func word(_ de: String, _ en: String) -> String { english ? en : de }
 
     var body: some View {
@@ -274,9 +274,9 @@ struct WatchContentView: View {
         return Button { link.press(side == 0 ? "pointA" : "pointB") } label: {
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
-                    Text(item(p?.leftIcons ?? [], side, fallback: "")).font(.system(size: 12 * innerScale)).frame(width: 13 * innerScale)
+                    playerRoleIcon(item(p?.leftIcons ?? [], side, fallback: ""), scale: innerScale)
                     Text(name).font(.system(size: 12 * innerScale, weight: .heavy)).lineLimit(2).minimumScaleFactor(0.65).multilineTextAlignment(.center).frame(maxWidth: .infinity)
-                    Text(item(p?.rightIcons ?? [], side, fallback: s.server == side && !s.finished ? "🎾" : "")).font(.system(size: 12 * innerScale)).frame(width: 13 * innerScale)
+                    playerRoleIcon(item(p?.rightIcons ?? [], side, fallback: s.server == side && !s.finished ? "🎾" : ""), scale: innerScale)
                 }.frame(height: nameHeight)
                 Text(points).contentTransition(.identity).font(.system(size: scoreSize, weight: .black)).monospacedDigit().tracking(-0.07 * scoreSize)
                     .lineLimit(1).minimumScaleFactor(0.55)
@@ -288,6 +288,17 @@ struct WatchContentView: View {
                 .contentShape(RoundedRectangle(cornerRadius: radius, style: .circular))
         }.buttonStyle(StableScoreButtonStyle()).frame(width: width, height: height).disabled(s.finished || s.awaitingServe || s.setupPending)
             .accessibilityLabel(word("Punkt für ", "Point for ") + name + ", " + points)
+    }
+
+    @ViewBuilder private func playerRoleIcon(_ symbol: String, scale: CGFloat) -> some View {
+        if symbol == "🏸" {
+            Image(systemName: "tennis.racket")
+                .resizable().scaledToFit().foregroundStyle(ice)
+                .frame(width: 13 * scale, height: 15 * scale)
+                .accessibilityLabel(word("Rückschlag", "Return"))
+        } else {
+            Text(symbol).font(.system(size: 12 * scale)).frame(width: 13 * scale)
+        }
     }
 
     private func selection(title: String, subtitle: String, choices: [String], labels: [String], commands: [String], setup: Bool, back: Bool, perspective: String = "") -> some View {

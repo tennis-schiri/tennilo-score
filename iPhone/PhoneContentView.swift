@@ -469,8 +469,8 @@ private struct DemoWebView: UIViewRepresentable {
 
     // Native UI only: version follows the actual installed build, not the web demo.
     static var menuPolishScript: String {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.6"
-        let encoded = (try? JSONEncoder().encode(version)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"0.4.6\""
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.7"
+        let encoded = (try? JSONEncoder().encode(version)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"0.4.7\""
         return "const tenniloAppVersion = " + encoded + ";\n" + menuPolishJavaScript
     }
 
@@ -581,7 +581,7 @@ private struct DemoWebView: UIViewRepresentable {
   box.hidden=visible('watchFirstServe')||visible('watchSetup')||visible('watchFinishOverlay');
   original.forEach((source,i)=>{
    const b=buttons[i];
-   const markup=source.innerHTML.replace(/\s+id="[^"]*"/g,'');
+   const markup=source.innerHTML.replace(/\s+id="[^"]*"/g,'').replaceAll('🏸',`<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Return" style="display:inline-block;vertical-align:middle;color:#bce7ff"><g transform="rotate(40 12 12)"><ellipse cx="12" cy="8" rx="6" ry="7"/><path d="M8 3v10M12 1v14M16 3v10M6.5 5h11M6 8h12M6.5 11h11M10 15l1 3h2l1-3M11 18v5h2v-5"/></g></svg>`);
    if(b.innerHTML!==markup)b.innerHTML=markup;
    b.disabled=blocked||source.disabled;
    b.setAttribute('aria-label',source.getAttribute('aria-label')||'Punkt');
