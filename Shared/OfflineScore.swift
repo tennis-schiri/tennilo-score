@@ -140,8 +140,9 @@ enum OfflineScore {
             if side || setEnd {
                 p.restTitle = setEnd ? (side ? label("SEITENWECHSEL + SATZPAUSE","CHANGE ENDS + SET BREAK") : label("SATZPAUSE","SET BREAK")) : label("SEITENWECHSEL","CHANGE ENDS")
                 p.restStartedAt=time; p.restUntil=time+3
-                if side && c.isNK4 && (!prior.tb || setEnd) { p.restLimit=60; p.restTime="01:00" }
-                else if setEnd || (side && !prior.tb && s.games.reduce(0,+) != 1) { p.restTime="00:00" }
+                if setEnd { p.restLimit=120; p.restTime="02:00" }
+                else if side && c.isNK4 && !prior.tb { p.restLimit=60; p.restTime="01:00" }
+                else if side && !prior.tb && s.games.reduce(0,+) != 1 { p.restLimit=90; p.restTime="01:30" }
                 p.phase=p.restTitle ?? ""; p.phaseStyle="rest"
             }
             if c.deuce == "noad" && !s.tb && !s.setupPending && s.points == [3,3] && prior.points != [3,3] {

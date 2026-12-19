@@ -18,6 +18,8 @@ struct WatchNewMatchDraft: Codable {
     var finalset = "mtb"
     var tbEnds = "6"
     var first = 0
+    var warmup: Bool? = nil
+    var coinNote: String? = nil
     mutating func applyNK4Rules() {
         guard mode == "nk4" else { return }
         sets=3; games=4; tb=7; deuce="noad"; finalset="mtb"; tbEnds="6"
@@ -121,6 +123,7 @@ struct DemoWatchPresentation: Codable, Equatable {
     var restStartedAt: Double?
     var restUntil: Double?
     var restLimit: Int? = nil
+    var warmupDeadline: Double? = nil
     var decisionMessage: String?
     var decisionUntil: Double?
     var finishWinner: String?
@@ -347,7 +350,7 @@ private struct LinkMessage: Codable {
     @discardableResult func press(_ operation: String) -> Bool {
         #if os(watchOS)
         guard let id = snapshot?.matchID, !id.isEmpty,
-              ["pointA", "pointB", "undo", "firstServeA", "firstServeB", "setupChoice0", "setupChoice1", "setupBack", "dismissFinish", "language:de", "language:en", "dismissRest", "dismissDecision", "swapServe", "retireA", "retireB", "openPhoneSettings"].contains(operation) || operation.hasPrefix("correct:") || operation.hasPrefix("settings:") || operation.hasPrefix("newMatch:") else { return false }
+              ["pointA", "pointB", "undo", "firstServeA", "firstServeB", "setupChoice0", "setupChoice1", "setupBack", "dismissFinish", "language:de", "language:en", "dismissRest", "dismissDecision", "swapServe", "retireA", "retireB", "openPhoneSettings", "startWarmupMatch"].contains(operation) || operation.hasPrefix("correct:") || operation.hasPrefix("settings:") || operation.hasPrefix("newMatch:") else { return false }
         let local = OfflineScore.supports(operation) && !(operation == "undo" && (snapshot?.undoStates ?? []).isEmpty)
         if !local && !session.isReachable {
             lastMessage = "Für diese Aktion muss das iPhone erreichbar sein."

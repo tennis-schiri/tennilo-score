@@ -95,13 +95,18 @@ private struct ScoreLaunchIntro: View {
 
 struct ScoreReleaseLogContent: View {
     let english: Bool
-    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.4" }
+    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.5" }
     private var build: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "–" }
     private func word(_ de: String, _ en: String) -> String { english ? en : de }
 
     // New releases are added at the top; older entries remain visible.
     private var releases: [(String, [String])] {
         [
+            ("0.4.5", [
+                word("Optionaler Münzwurf und Einschlaguhr vor Matchstart.", "Optional coin toss and warm-up clock before match start."),
+                word("Zeitwarnungen bei Einschlagen, Seitenwechsel und Satzpause.", "Timing alerts during warm-up, changeovers and set breaks."),
+                word("Abschaltbare Haptik und roter Warm-up-Nachlauf.", "Switchable haptics and red warm-up overtime.")
+            ]),
             ("0.4.4", [
                 word("Kurzanleitung direkt in der App, auch offline.", "In-app quick guide, available offline."),
                 word("Startanimation auf iPhone und Apple Watch.", "Launch animation on iPhone and Apple Watch."),

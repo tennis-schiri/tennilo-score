@@ -1,6 +1,8 @@
 // TENNILO Score · original web demo visual structure, native watchOS adaptation
 // Copyright (c) 2026 Michael Wiedeck. All rights reserved.
 import SwiftUI
+import WatchKit
+import Combine
 
 private func hex(_ rgb: UInt32) -> Color {
     Color(.sRGB, red: Double((rgb >> 16) & 255) / 255, green: Double((rgb >> 8) & 255) / 255, blue: Double(rgb & 255) / 255)
@@ -51,15 +53,23 @@ struct WatchContentView: View {
     @State private var fixServer = 0
     @State private var newDraft = WatchNewMatchDraft()
     @State private var newStep = 0
+    @AppStorage("tennilo-timer-haptics") private var hapticsEnabled = true
+    @State private var warnedTimers = Set<String>()
+    @State private var coinWinner: Int? = nil
+    @State private var coinSide: String? = nil
     @State private var liveDraft: LiveMatchSettings?
     @State private var liveDraftMatchID: String?
-    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.4" }
+    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.5" }
     private func word(_ de: String, _ en: String) -> String { english ? en : de }
 
     var body: some View {
         ZStack {
             midnight.ignoresSafeArea()
-            if let data = link.snapshot, data.presentation?.matchPrepared != false {
+            if let deadline = link.snapshot?.presentation?.warmupDeadline {
+                TimelineView(.periodic(from: .now, by: 1)) { timeline in
+                    warmupScreen(deadline: deadline, now: timeline.date)
+                }
+            } else if let data = link.snapshot, data.presentation?.matchPrepared != false {
                 GeometryReader { geo in
                     // Experimental 0.3.3: measure the expanded screen instead of
                     // offsetting content out of its interactive safe-area bounds.
@@ -81,7 +91,7 @@ struct WatchContentView: View {
                         .font(.system(size: 11)).multilineTextAlignment(.center).foregroundStyle(muted)
                     Text(link.status).font(.system(size: 9)).foregroundStyle(ice).multilineTextAlignment(.center)
                     if link.snapshot != nil {
-                        Button(word("Neues Match", "New match")) { newDraft = WatchNewMatchDraft(); newStep = 0; menuPage = "NewMatch"; menuOpen = true }.tint(lime)
+                        Button(word("Neues Match", "New match")) { newDraft = WatchNewMatchDraft(); coinWinner = nil; coinSide = nil; newStep = 0; menuPage = "NewMatch"; menuOpen = true }.tint(lime)
                     }
                     Button(word("Erneut abfragen", "Refresh")) { link.requestSnapshot() }.tint(lime)
                     Button { menuPage = "Root"; menuOpen = true } label: { Image(systemName: "gearshape") }.buttonStyle(.plain)
@@ -90,6 +100,7 @@ struct WatchContentView: View {
             if menuOpen { menu.background(midnight.ignoresSafeArea()).zIndex(20) }
         }
         .preferredColorScheme(.dark)
+        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { now in checkWarnings(now) }
         .alert("TENNILO Score", isPresented: Binding(get: { link.settingsMessage != nil }, set: { if !$0 { link.clearSettingsMessage() } })) {
             Button("OK") { link.clearSettingsMessage() }
         } message: { Text(link.settingsMessage ?? "") }
@@ -143,7 +154,7 @@ struct WatchContentView: View {
                     .padding(.leading, 18)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .frame(height: topControlsHeight)
-                phaseLabel(phaseText, style: p?.phaseStyle ?? "", scale: scale).frame(height: phaseHeight, alignment: .center)
+                phaseLabel(phaseText, style: (p?.phaseStyle ?? "") + (restWarning(data, now: now) ? " warning" : ""), scale: scale).frame(height: phaseHeight, alignment: .center)
                 setTable(data, scale: scale).frame(height: tableHeight).padding(.horizontal, 12 * scale)
                     .padding(.bottom, scoreToTilesInset)
                 HStack(spacing: DemoLook.pointGap * scale) {
@@ -197,7 +208,7 @@ struct WatchContentView: View {
     }
 
     private func phaseLabel(_ phase: String, style: String, scale: CGFloat) -> some View {
-        let foreground: Color = style.contains("matchball") ? hex(0xfff5c1) : style.contains("setball") ? hex(0xd6ff8f) : style.contains("noad") ? hex(0xffe2a1) : style.contains("rest") ? hex(0xbce7ff) : style.contains("deuce") ? hex(0x9fb2c8) : muted
+        let foreground: Color = style.contains("warning") ? .red : style.contains("matchball") ? hex(0xfff5c1) : style.contains("setball") ? hex(0xd6ff8f) : style.contains("noad") ? hex(0xffe2a1) : style.contains("rest") ? hex(0xbce7ff) : style.contains("deuce") ? hex(0x9fb2c8) : muted
         let background: Color = style.contains("matchball") ? hex(0x74510c) : style.contains("setball") ? hex(0x26391c) : style.contains("noad") ? hex(0x59401b) : style.contains("rest") ? hex(0x183c54) : .clear
         return Text(phase).font(.system(size: 11, weight: style.contains("deuce") ? .bold : .heavy)).tracking(0.15).foregroundStyle(foreground)
             .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
@@ -427,7 +438,7 @@ struct WatchContentView: View {
                 guard let data = link.snapshot, data.state.finished || data.state.awaitingServe || (data.state.pointCount == 0 && data.state.games.allSatisfy { $0 == 0 } && data.state.points.allSatisfy { $0 == 0 } && data.state.completed.isEmpty) else {
                     phoneAction = word("Neues Match", "New match"); return
                 }
-                newDraft = WatchNewMatchDraft(); newStep = 0; menuPage = "NewMatch"
+                newDraft = WatchNewMatchDraft(); coinWinner = nil; coinSide = nil; newStep = 0; menuPage = "NewMatch"
             }
             if let data = link.snapshot, let token = data.presentation?.liveSettingsToken, !data.state.awaitingServe, !data.state.finished {
                 menuRow(word("Match-Einstellungen", "Match settings")) {
@@ -450,6 +461,7 @@ struct WatchContentView: View {
                 if let s = link.snapshot?.state, !s.awaitingServe, !s.finished { retirementTeam = nil; menuPage = "Retirement" }
                 else { phoneAction = word("Match wegen Aufgabe beenden", "End match by retirement") }
             }
+            Toggle(word("Haptik", "Haptics"), isOn: $hapticsEnabled).font(.system(size: 12))
             menuRow(word("Kurzanleitung", "Quick guide")) { menuPage = "Guide" }
             menuRow(word("Versionslogbuch", "Version history")) { menuPage = "Versions" }
             menuRow(word("Rechtliches", "Legal information")) { menuPage = "Legal" }
@@ -477,18 +489,95 @@ struct WatchContentView: View {
             ProgressView(value: Double(index + 1), total: Double(steps.count)).tint(lime)
             newMatchStepContent(step)
             if step == "review" {
-                menuRow(word("Match starten", "Start match"), primary: true) {
-                    var draft = newDraft
-                    draft.applyNK4Rules()
-                    guard let bytes = try? JSONEncoder().encode(draft), let json = String(data: bytes, encoding: .utf8) else { return }
-                    if link.press("newMatch:" + json) { menuOpen = false }
-                }.disabled(link.pendingCount > 0)
+                menuRow("COIN TOSS · " + word("optional", "optional")) { coinWinner = Int.random(in: 0...1); coinSide = nil; newDraft.coinNote = nil }
+                coinChoices
+                menuRow("WARM-UP · 5:00 · " + word("optional", "optional")) { sendDraft(warmup: true) }.disabled(link.pendingCount > 0)
+                menuRow(word("Match starten", "Start match"), primary: true) { sendDraft(warmup: false) }.disabled(link.pendingCount > 0)
             } else {
                 menuRow(word("Weiter", "Next"), primary: true) { newStep = min(index + 1, newMatchSteps.count - 1) }
                     .disabled(!validNewMatchStep(step))
             }
         }.id(step)
     }
+
+    private func sendDraft(warmup: Bool) {
+        var draft = newDraft
+        draft.applyNK4Rules()
+        draft.warmup = warmup
+        guard let bytes = try? JSONEncoder().encode(draft), let json = String(data: bytes, encoding: .utf8) else { return }
+        if link.press("newMatch:" + json) { menuOpen = false }
+    }
+
+    private func recordCoin(first: Int, note: String) {
+        newDraft.first = first
+        newDraft.coinNote = note
+        coinWinner = nil
+        coinSide = nil
+    }
+
+    @ViewBuilder private var coinChoices: some View {
+        if let winner = coinWinner {
+            let name = newTeamName(winner)
+            let other = newTeamName(1 - winner)
+            Text(word("Münzwurf: ", "Coin toss: ") + name).font(.caption).foregroundStyle(lime)
+            if let side = coinSide {
+                menuRow(other + ": " + word("Aufschlag", "Serve")) {
+                    recordCoin(first: 1 - winner, note: name + ": " + side + " · " + other + ": " + word("Aufschlag", "Serve"))
+                }
+                menuRow(other + ": " + word("Rückschlag", "Receive")) {
+                    recordCoin(first: winner, note: name + ": " + side + " · " + other + ": " + word("Rückschlag", "Receive"))
+                }
+            } else {
+                menuRow(word("Aufschlag", "Serve")) { recordCoin(first: winner, note: name + ": " + word("Aufschlag", "Serve")) }
+                menuRow(word("Rückschlag", "Receive")) { recordCoin(first: 1 - winner, note: name + ": " + word("Rückschlag", "Receive")) }
+                menuRow(word("Linke Platzseite", "Left end")) { coinSide = word("Linke Platzseite", "Left end") }
+                menuRow(word("Rechte Platzseite", "Right end")) { coinSide = word("Rechte Platzseite", "Right end") }
+            }
+            menuRow(word("Überspringen", "Skip")) { coinWinner = nil; coinSide = nil }
+        } else if let note = newDraft.coinNote {
+            Text(note).font(.caption2).foregroundStyle(ice)
+        }
+    }
+
+    private func warmupScreen(deadline: Double, now: Date) -> some View {
+        let left = Int(ceil(deadline - now.timeIntervalSince1970))
+        let seconds = abs(left)
+        return VStack(spacing: 8) {
+            HStack {
+                Text("WARM-UP").font(.headline)
+                Spacer()
+                Button { menuPage = "Root"; menuOpen = true } label: { Image(systemName: "gearshape") }.buttonStyle(.plain)
+            }
+            Text((left < 0 ? "+" : "") + String(format: "%02d:%02d", seconds / 60, seconds % 60))
+                .font(.system(size: 38, weight: .black)).monospacedDigit()
+                .foregroundStyle(left <= 60 ? Color.red : lime)
+            if left <= 0 { Text(word("Zeit überschritten", "Time exceeded")).font(.caption2).foregroundStyle(.red) }
+            menuRow(word("Match starten", "Start match"), primary: true) { link.press("startWarmupMatch") }
+                .disabled(link.pendingCount > 0)
+        }.padding(9)
+    }
+
+    private func restWarning(_ data: DemoSnapshot, now: Date) -> Bool {
+        guard let start = data.presentation?.restStartedAt, let limit = data.presentation?.restLimit else { return false }
+        return Double(limit) - (now.timeIntervalSince1970 - start) <= 30
+    }
+
+    private func checkWarnings(_ now: Date) {
+        guard let data = link.snapshot, let p = data.presentation else { return }
+        let current = now.timeIntervalSince1970
+        if let deadline = p.warmupDeadline {
+            warnOnce(key: "warm:\(deadline)", left: deadline - current, threshold: 60)
+        } else if let start = p.restStartedAt, let limit = p.restLimit, !data.state.finished {
+            warnOnce(key: "rest:\(data.matchID):\(start)", left: start + Double(limit) - current, threshold: 30)
+        }
+    }
+
+    private func warnOnce(key: String, left: Double, threshold: Double) {
+        guard left > 0, left <= threshold, !warnedTimers.contains(key) else { return }
+        warnedTimers.insert(key)
+        if hapticsEnabled { WKInterfaceDevice.current().play(.notification) }
+    }
+
     private func validNewMatchStep(_ step: String) -> Bool {
         let value: String
         switch step {

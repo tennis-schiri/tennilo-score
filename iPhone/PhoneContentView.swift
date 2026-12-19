@@ -270,7 +270,7 @@ private struct DemoWebView: UIViewRepresentable {
         }
         let styled = html.replacingOccurrences(of: "</style>", with: "\n/* TENNILO-DEMO-REVISION-\(Self.demoRevision) */\n\(Self.mobileCSS)\n</style>")
         return styled.replacingOccurrences(of: endMarker,
-            with: "\n\(Self.bridgeJavaScript)\n\(Self.refreshBridgeJavaScript)\n\(Self.presentationBridgeJavaScript)\n\(Self.liveSettingsJavaScript)\n\(Self.betaJavaScript)\n\(endMarker)")
+            with: "\n\(Self.bridgeJavaScript)\n\(Self.refreshBridgeJavaScript)\n\(Self.presentationBridgeJavaScript)\n\(Self.liveSettingsJavaScript)\n\(Self.betaJavaScript)\n\(Self.preMatchJavaScript)\n\(endMarker)")
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
@@ -365,6 +365,10 @@ private struct DemoWebView: UIViewRepresentable {
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, message.name == "tenniloScore", let body = message.body as? [String: Any],
               let type = body["type"] as? String else { return }
+        if type == "timerWarning" {
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            return
+        }
         if type == "exportArchive", let record = body["record"] as? [String: Any] {
             shareArchive(record); return
         }
@@ -465,8 +469,8 @@ private struct DemoWebView: UIViewRepresentable {
 
     // Native UI only: version follows the actual installed build, not the web demo.
     static var menuPolishScript: String {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.4"
-        let encoded = (try? JSONEncoder().encode(version)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"0.4.4\""
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.5"
+        let encoded = (try? JSONEncoder().encode(version)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"0.4.5\""
         return "const tenniloAppVersion = " + encoded + ";\n" + menuPolishJavaScript
     }
 
@@ -645,6 +649,7 @@ window.TENNILO_NATIVE_PUSH = function(){
 /* TENNILO-NATIVE-OFFLINE-032 */
 let tenniloLastNativeFingerprint='';
 let tenniloPreparedMatch=null,tenniloBeforeApply=null;
+let tenniloWarmupDeadline=null,tenniloFirstChoice=null,tenniloCoinNote='';
 document.getElementById('apply').addEventListener('click',()=>{tenniloBeforeApply=currentMatchId},true);
 document.getElementById('apply').addEventListener('click',()=>{
  if(tenniloBeforeApply!==currentMatchId)tenniloPreparedMatch=currentMatchId;
@@ -655,7 +660,7 @@ function tenniloPublishNative(){
   tenniloEnsureMobileSetup();
   if(window.TENNILO_NATIVE_BOOT_READY!==true)return;
   if(!state||!config||!window.webkit||!window.webkit.messageHandlers||!window.webkit.messageHandlers.tenniloScore)return;
-  const fingerprint=JSON.stringify({id:currentMatchId,config,state,language:demoLang,prepared:tenniloPreparedMatch,setupStage:state.setupPending?document.getElementById("setupStep")?.textContent:""});
+  const fingerprint=JSON.stringify({id:currentMatchId,config,state,language:demoLang,prepared:tenniloPreparedMatch,warmup:tenniloWarmupDeadline,setupStage:state.setupPending?document.getElementById("setupStep")?.textContent:""});
   if(fingerprint===tenniloLastNativeFingerprint)return;
   tenniloLastNativeFingerprint=fingerprint;
   window.webkit.messageHandlers.tenniloScore.postMessage({type:'snapshot',snapshot:tenniloCurrentNativeSnapshot(),record:archiveSnapshot()});
@@ -791,6 +796,7 @@ function tenniloDemoPresentation(){
   firstServeLabels:['firstServeA','firstServeB'].map(id=>el(id)?.querySelector?.('.first-team-label')?.textContent?.trim()||''),
   finishDismissed:!!state.finishDismissed,
   clock:txt('clock'),sideHint:txt('sideHint'),
+  warmupDeadline:tenniloWarmupDeadline===null?null:tenniloWarmupDeadline/1000,
   restTitle:state.rest?txt('watchRestOverlayTitle'):null,
   restLimit:state.rest?.limit||null,restTime:state.rest?.showTimer?txt('watchRestOverlayTime'):null,restStartedAt:state.rest?.start?state.rest.start/1000:null,restUntil:state.rest?.largeUntil?state.rest.largeUntil/1000:null,
   decisionMessage:state.decisionBanner?.message||null,decisionUntil:state.decisionBanner?.largeUntil?state.decisionBanner.largeUntil/1000:null,
@@ -1014,12 +1020,134 @@ window.TENNILO_NATIVE_ACTION=function(command){
  tenniloCloseLiveEditor();
  for(const [id,value] of Object.entries(fields))$(id).value=value;
  modeFields();renderPhoneGenderSelections();syncPhoneToWatch();initConfig();
+ if(d.warmup===true){tenniloFirstChoice=d.first;tenniloCoinNote=typeof d.coinNote==='string'?d.coinNote.slice(0,250):'';switchTab('settings');tenniloBeginWarmup();return 'applied';}
+ tenniloWarmupDeadline=null;tenniloFirstChoice=null;tenniloCoinNote='';
  watchConfigOpen=false;fresh();tenniloPreparedMatch=currentMatchId;
- chooseFirstServe(d.first);switchTab('match');window.TENNILO_NATIVE_PUSH();
+ chooseFirstServe(d.first);if(typeof d.coinNote==='string'&&d.coinNote){event(d.coinNote.slice(0,250));render();}switchTab('match');window.TENNILO_NATIVE_PUSH();
  return 'applied';
 };
 """#
 
+    private static let preMatchJavaScript = #"""
+
+/* Native 0.4.5: optional preparation, deadline-based clocks and one-shot warnings. */
+const tenniloEn=()=>demoLang==='en', tenniloWord=(de,en)=>tenniloEn()?en:de;
+const tenniloHapticKey='tennilo-native-timer-haptics';
+const tenniloWarned=new Set();
+function tenniloWarn(key,left,threshold){
+ if(left>threshold||left<=0||tenniloWarned.has(key))return;
+ tenniloWarned.add(key);
+ if(localStorage.getItem(tenniloHapticKey)!=='off'){
+  try{window.webkit.messageHandlers.tenniloScore.postMessage({type:'timerWarning'})}catch(e){}
+ }
+}
+function tenniloClock(seconds){
+ const n=Math.abs(seconds);return (seconds<0?'+':'')+String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+}
+function tenniloRestLimit(kind){
+ return kind==='set'||kind==='both'?120:kind==='side'?(isNK4()?60:90):null;
+}
+const tenniloSetRest045=setRest;
+setRest=function(kind){tenniloSetRest045(kind);if(state.rest?.showTimer)state.rest.limit=tenniloRestLimit(kind);};
+const tenniloRenderRest045=renderRest;
+renderRest=function(){
+ if(state?.rest?.showTimer)state.rest.limit=tenniloRestLimit(state.rest.kind);
+ tenniloRenderRest045();
+ if(state?.rest?.showTimer&&state.rest.limit!=null){
+  const left=state.rest.limit-Math.floor((Date.now()-state.rest.start)/1000);
+  $('matchphase').classList.toggle('tennilo-time-warning',left<=30);
+  tenniloWarn('rest:'+currentMatchId+':'+state.rest.start,left,30);
+ }
+};
+const tenniloPrep=document.createElement('div');
+tenniloPrep.id='tenniloPrep045';
+const tenniloButton=(id,fn,parent=tenniloPrep)=>{
+ const b=document.createElement('button');b.type='button';b.id=id;b.className='btn';b.style.width='100%';b.addEventListener('click',fn);parent.appendChild(b);return b;
+};
+const tenniloCoin=tenniloButton('tenniloCoin045',()=>{
+ tenniloTossWinner=Math.random()<0.5?0:1;tenniloFirstChoice=null;tenniloCoinNote='';tenniloTossSide=null;tenniloDrawCoin();
+});
+const tenniloCoinPanel=document.createElement('div');tenniloCoinPanel.hidden=true;tenniloPrep.appendChild(tenniloCoinPanel);
+const tenniloWarm=tenniloButton('tenniloWarm045',()=>{if(tenniloWarmupDeadline===null)tenniloBeginWarmup();});
+$('apply').insertAdjacentElement('beforebegin',tenniloPrep);
+const tenniloHapticMenu=document.createElement('button');tenniloHapticMenu.type='button';tenniloHapticMenu.className='watch-menu-action';
+tenniloHapticMenu.addEventListener('click',()=>{localStorage.setItem(tenniloHapticKey,localStorage.getItem(tenniloHapticKey)==='off'?'on':'off');tenniloTick045();});
+const tenniloMenuAnchor=$('phoneMenu')?.querySelector('.wm-about');
+if(tenniloMenuAnchor)tenniloMenuAnchor.insertAdjacentElement('beforebegin',tenniloHapticMenu);
+const tenniloBreak=document.createElement('div');tenniloBreak.id='tenniloBreak045';tenniloBreak.hidden=true;
+$('view-match').prepend(tenniloBreak);
+const tenniloStyle045=document.createElement('style');tenniloStyle045.textContent='#tenniloPrep045{display:grid;gap:8px;margin:12px 0}#tenniloPrep045[hidden],#tenniloCoin045Panel[hidden],#tenniloBreak045[hidden]{display:none!important}#tenniloPrep045 .btn{margin:0}#tenniloPrep045 .tennilo-time-warning,#tenniloBreak045.tennilo-time-warning,#matchphase.tennilo-time-warning{color:#ff7373!important}#tenniloBreak045{border:1px solid #547084;border-radius:12px;padding:12px;text-align:center;font-weight:800;margin:8px 0;color:#bce7ff}#tenniloCoin045Panel{display:grid;gap:6px;padding:8px;border:1px solid #547084;border-radius:12px}';
+document.head.appendChild(tenniloStyle045);tenniloCoinPanel.id='tenniloCoin045Panel';
+let tenniloTossWinner=null,tenniloTossSide=null;
+function tenniloDraftName(side){
+ const mode=$('mode').value;
+ const n=$(side?'playerB':'playerA').value.trim()||('Team '+(side?'B':'A'));
+ return ['double','mixed'].includes(mode)?n+' / '+$(side?'partnerB':'partnerA').value.trim():n;
+}
+function tenniloDrawCoin(){
+ tenniloCoinPanel.replaceChildren();tenniloCoinPanel.hidden=false;
+ const title=document.createElement('strong');title.textContent=tenniloWord('Münzwurf: ','Coin toss: ')+tenniloDraftName(tenniloTossWinner);tenniloCoinPanel.appendChild(title);
+ function option(label,action){tenniloButton('tenniloChoice045-'+tenniloCoinPanel.children.length,action,tenniloCoinPanel).textContent=label;}
+ function finish(first,note){tenniloFirstChoice=first;tenniloCoinNote=note;tenniloCoinPanel.replaceChildren();const summary=document.createElement('span');summary.textContent=note;tenniloCoinPanel.appendChild(summary);}
+ const winner=tenniloTossWinner,name=tenniloDraftName(winner),other=tenniloDraftName(1-winner);
+ if(tenniloTossSide!==null){
+  option(other+': '+tenniloWord('Aufschlag','Serve'),()=>finish(1-winner,name+': '+tenniloTossSide+' · '+other+': '+tenniloWord('Aufschlag','Serve')));
+  option(other+': '+tenniloWord('Rückschlag','Receive'),()=>finish(winner,name+': '+tenniloTossSide+' · '+other+': '+tenniloWord('Rückschlag','Receive')));
+ }else{
+  option(tenniloWord('Aufschlag','Serve'),()=>finish(winner,name+': '+tenniloWord('Aufschlag','Serve')));
+  option(tenniloWord('Rückschlag','Receive'),()=>finish(1-winner,name+': '+tenniloWord('Rückschlag','Receive')));
+  for(const [de,en] of [['Linke Platzseite','Left end'],['Rechte Platzseite','Right end']])option(tenniloWord(de,en),()=>{tenniloTossSide=tenniloWord(de,en);tenniloDrawCoin();});
+ }
+ option(tenniloWord('Überspringen','Skip'),()=>{tenniloFirstChoice=null;tenniloCoinNote='';tenniloCoinPanel.hidden=true;});
+}
+function tenniloBeginWarmup(){
+ if(tenniloWarmupDeadline!==null)return;
+ if(!state.finished&&!state.awaitingServe&&state.pointCount>0)return;
+ tenniloWarmupDeadline=Date.now()+300000;tenniloTick045();window.TENNILO_NATIVE_PUSH();
+}
+$('apply').addEventListener('click',()=>{
+ if(tenniloBeforeApply===currentMatchId)return;
+ const choice=tenniloFirstChoice,note=tenniloCoinNote;
+ tenniloWarmupDeadline=null;tenniloFirstChoice=null;tenniloCoinNote='';tenniloTossWinner=null;tenniloTossSide=null;tenniloCoinPanel.hidden=true;
+ if(choice===0||choice===1){chooseFirstServe(choice);if(note){event(note);render();}}
+ tenniloTick045();window.TENNILO_NATIVE_PUSH();
+});
+const tenniloPrepPreviousAction=window.TENNILO_NATIVE_ACTION;
+window.TENNILO_NATIVE_ACTION=function(command){
+ if(command?.operation!=='startWarmupMatch')return tenniloPrepPreviousAction(command);
+ if(command.matchID!==currentMatchId||tenniloWarmupDeadline===null)return 'blocked';
+ if(!validMixedPlayers()||(!state.finished&&!state.awaitingServe&&state.pointCount>0))return 'blocked';
+ const choice=tenniloFirstChoice,note=tenniloCoinNote;
+ persistCurrentMatch();tenniloWarmupDeadline=null;tenniloFirstChoice=null;tenniloCoinNote='';tenniloTossWinner=null;tenniloTossSide=null;tenniloCoinPanel.hidden=true;
+ watchConfigOpen=false;initConfig();fresh();tenniloPreparedMatch=currentMatchId;
+ if(choice===0||choice===1){chooseFirstServe(choice);if(note){event(note);render();}}
+ switchTab('match');tenniloTick045();window.TENNILO_NATIVE_PUSH();return 'applied';
+};
+function tenniloTick045(){
+ const active=tenniloWarmupDeadline!==null;
+ const editing=$('view-settings').classList.contains('native-live-edit');
+ tenniloPrep.hidden=editing;
+ const canWarm=state.finished||state.awaitingServe||!state.pointCount;
+ tenniloWarm.disabled=!canWarm&&!active;
+ tenniloCoin.textContent='COIN TOSS · '+tenniloWord('optional','optional');
+ const left=active?Math.ceil((tenniloWarmupDeadline-Date.now())/1000):300;
+ tenniloWarm.textContent='WARM-UP · '+tenniloClock(left)+(active?'':' · '+tenniloWord('optional','optional'));
+ tenniloWarm.classList.toggle('tennilo-time-warning',active&&left<=60);
+ tenniloWarm.setAttribute('aria-disabled',active?'true':'false');
+ if(active)tenniloWarn('warm:'+tenniloWarmupDeadline,left,60);
+ const hapticText=tenniloWord('Haptik: ','Haptics: ')+(localStorage.getItem(tenniloHapticKey)==='off'?tenniloWord('aus','off'):tenniloWord('an','on'));
+ if(tenniloHapticMenu.textContent!==hapticText)tenniloHapticMenu.textContent=hapticText;
+ const rest=state.rest,show=!!rest?.showTimer&&rest.limit!=null&&!state.finished;
+ tenniloBreak.hidden=!show;
+ if(show){
+  const remaining=Math.max(0,rest.limit-Math.floor((Date.now()-rest.start)/1000));
+  tenniloBreak.textContent=(rest.kind==='set'||rest.kind==='both'?tenniloWord('SATZPAUSE','SET BREAK'):tenniloWord('SEITENWECHSEL','CHANGE ENDS'))+' · '+tenniloClock(remaining);
+  tenniloBreak.classList.toggle('tennilo-time-warning',remaining<=30);
+ }
+}
+setInterval(tenniloTick045,500);tenniloTick045();
+
+"""#
 }
 
 // The original A4 guides are bundled as offline resources, not fetched at runtime.

@@ -43,9 +43,17 @@ import Foundation
       act(&overlay,"dismissDecision");assert(overlay.state.pointCount==count && overlay.presentation?.decisionUntil == nil)
       act(&overlay,"pointA")
       assert(overlay.presentation?.sideHint == "" && overlay.presentation?.phase == "SEITENWECHSEL")
-      if isNK4 {assert(overlay.presentation?.restLimit == 60)}
+      if isNK4 {assert(overlay.presentation?.restLimit == 60)} else {assert(overlay.presentation?.restLimit == nil)}
       act(&overlay,"dismissRest");assert(overlay.presentation?.restTitle == "SEITENWECHSEL")
   }
+  var pauses=make(games:6,deuce:"noad");pauses.presentation=basePresentation
+  game(&pauses,0);game(&pauses,0);game(&pauses,0);assert(pauses.presentation?.restLimit == 90)
+  game(&pauses,0);game(&pauses,0);game(&pauses,0);assert(pauses.presentation?.restLimit == 120)
+  var nkPauses=make(games:4,deuce:"noad");nkPauses.config.format="nk4";nkPauses.presentation=basePresentation
+  game(&nkPauses,0);assert(nkPauses.presentation?.restLimit == 60)
+  game(&nkPauses,0);game(&nkPauses,0);game(&nkPauses,0);assert(nkPauses.presentation?.restLimit == 120)
+  pauses.presentation?.warmupDeadline=12345
+  let timingRoundTrip=try JSONDecoder().decode(DemoSnapshot.self,from:JSONEncoder().encode(pauses));assert(timingRoundTrip.presentation?.warmupDeadline == 12345)
   var draft=WatchNewMatchDraft();draft.mode="nk4";draft.applyNK4Rules();assert(draft.games==4 && draft.sets==3 && draft.deuce=="noad" && draft.tb==7 && draft.tbEnds=="6" && draft.finalset=="mtb")
   var r=make();act(&r,"retireB");assert(r.state.finished && r.state.winner==0);act(&r,"undo");assert(!r.state.finished);print("OK retirement and undo")
  }
