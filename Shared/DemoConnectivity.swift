@@ -39,6 +39,7 @@ struct DemoConfig: Codable, Equatable {
     let tbEnds: String?
     // Optional for compatibility with prior saved matches and Watch outboxes.
     var format: String? = nil
+    var men: [Int]? = nil
     var isNK4: Bool { format == "nk4" }
 }
 

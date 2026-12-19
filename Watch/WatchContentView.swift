@@ -59,7 +59,7 @@ struct WatchContentView: View {
     @State private var coinSide: String? = nil
     @State private var liveDraft: LiveMatchSettings?
     @State private var liveDraftMatchID: String?
-    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.7" }
+    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.8" }
     private func word(_ de: String, _ en: String) -> String { english ? en : de }
 
     var body: some View {
@@ -291,7 +291,7 @@ struct WatchContentView: View {
     }
 
     @ViewBuilder private func playerRoleIcon(_ symbol: String, scale: CGFloat) -> some View {
-        if symbol == "🏸" {
+        if symbol == "🏸" || symbol == "returnRacket" {
             Image(systemName: "tennis.racket")
                 .resizable().scaledToFit().foregroundStyle(ice)
                 .frame(width: 13 * scale, height: 15 * scale)

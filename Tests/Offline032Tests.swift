@@ -33,6 +33,29 @@ import Foundation
   var standard=make(games:4);for _ in 0..<3 {game(&standard,0);game(&standard,1)};assert(!standard.state.tb);game(&standard,0);game(&standard,1);assert(standard.state.tb)
   print("OK NK4 3:3 TB, 4:3 and 4:2 sets, MTB 11:9, No-Ad, per-set side change, undo, Codable and standard short set")
   let basePresentation = try JSONDecoder().decode(DemoWatchPresentation.self, from: Data(#"{"phase":"","phaseStyle":"","names":["A","B"],"scores":["0","0"],"leftIcons":["",""],"rightIcons":["",""],"columns":[],"rows":[[],[]],"cellStyles":[[],[]],"clock":"00:00","sideHint":"","english":false,"canUndo":false}"#.utf8))
+  // Offline display must keep both icons and change court with every point.
+  var roles=make(mode:"double")
+  roles.presentation=basePresentation
+  roles.state.serveOrder=["0:0","1:0","0:1","1:1"]
+  roles.state.receiveDeuce=["0:0","1:0"]
+  roles.state.setupCount=2
+  act(&roles,"pointA")
+  assert(roles.presentation?.leftIcons == ["🎾",""] && roles.presentation?.rightIcons == ["","returnRacket"])
+  assert(roles.presentation?.names == ["A","B2"])
+  act(&roles,"pointB")
+  assert(roles.presentation?.leftIcons == ["","returnRacket"] && roles.presentation?.rightIcons == ["🎾",""])
+  assert(roles.presentation?.names == ["A","B"])
+  act(&roles,"undo")
+  assert(roles.presentation?.rightIcons == ["","returnRacket"])
+  roles.state.games=[0,1];roles.state.points=[0,0]
+  act(&roles,"pointA")
+  assert(roles.presentation?.leftIcons == ["returnRacket",""] && roles.presentation?.rightIcons == ["","🎾"])
+  assert(roles.presentation?.names == ["A2","B"])
+  var mixedRoles=make(deuce:"noad",mode:"double",mixed:true)
+  mixedRoles.config.men=[0,1];mixedRoles.presentation=basePresentation
+  mixedRoles.state.serveOrder=["0:0","1:0","0:1","1:1"];mixedRoles.state.receiveDeuce=["0:0","1:0"];mixedRoles.state.setupCount=2
+  mixedRoles.state.points=[3,2];act(&mixedRoles,"pointB")
+  assert(mixedRoles.presentation?.names == ["A","B2"] && mixedRoles.presentation?.rightIcons == ["🎾","returnRacket"])
   for isNK4 in [false,true] {
       var overlay=make(games:isNK4 ? 4 : 6,deuce:"noad")
       if isNK4 { overlay.config.format="nk4" }

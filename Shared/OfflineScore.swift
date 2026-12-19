@@ -113,13 +113,36 @@ enum OfflineScore {
         p.rows=(0...1).map { t in (0..<cols).map { i in i<s.completed.count ? String(s.completed[i][t]) : i==s.completed.count && active ? String(s.mtb ? s.points[t] : s.games[t]) : "–" } }
         p.setMain=p.rows; p.setTieBreak=(0...1).map { t in (0..<cols).map { i in if i<markers.count, i<s.completed.count, let m=markers[i], let n=Int(m) { return String(s.completed[i][t]>s.completed[i][1-t] ? max(c.tb,n+2) : n) }; if i==s.completed.count && active && s.tb && !s.mtb { return String(s.points[t]) }; return "" } }
         p.cellStyles=(0...1).map { t in (0..<cols).map { i in i<s.completed.count ? (s.completed[i][t]>s.completed[i][1-t] ? "win":"loss") : i==s.completed.count && active ? "current":"empty" } }
-        p.names=[name(0),name(1)]; p.leftIcons=["",""]; let server=serving(s,c); p.rightIcons=(0...1).map { $0==server && !s.finished ? "🎾":"" }
-        if c.mode == "double", let order=s.serveOrder, order.count==4 {
-            let n=s.points.reduce(0,+), slot=s.tb ? ((s.tbStart ?? 0)+(n==0 ? 0:(n+1)/2))%4 : s.games.reduce(0,+)%4
-            if let serverName=person(order[slot]) { p.names[server]=serverName }
-            if let rec=s.receiveDeuce, rec.count==2, let key=rec[1-server] {
-                let index=Int(key.suffix(1)) ?? 0, parity=s.points.reduce(0,+)%2
-                p.names[1-server]=person("\(1-server):\(parity==0 ? index:1-index)") ?? name(1-server)
+        // Match the phone's court perspective, including local/offline points.
+        p.names=c.names; p.leftIcons=["",""]; p.rightIcons=["",""]
+        let server=serving(s,c), receiver=1-server
+        let n=s.points.reduce(0,+), deuceCourt=n%2==0
+        let noAd=c.deuce=="noad" && !s.tb && s.points == [3,3]
+        if !s.finished && !s.awaitingServe && !s.setupPending {
+            func place(_ icon: String, _ team: Int, left: Bool) {
+                if left { p.leftIcons[team]=icon } else { p.rightIcons[team]=icon }
+            }
+            place("🎾", server, left: !noAd && (server==0 ? !deuceCourt : deuceCourt))
+            if c.mode=="double" {
+                var serverKey: String?
+                if let order=s.serveOrder, order.count==4 {
+                    let slot=s.tb ? ((s.tbStart ?? 0)+(n==0 ? 0:(n+1)/2))%4 : s.games.reduce(0,+)%4
+                    serverKey=order[slot]
+                    if let serverName=person(serverKey) { p.names[server]=serverName }
+                }
+                var receiverLeft=true
+                if let rec=s.receiveDeuce, rec.count==2, let key=rec[receiver],
+                   let deuceIndex=Int(key.suffix(1)), (0...1).contains(deuceIndex) {
+                    var index=deuceCourt ? deuceIndex : 1-deuceIndex
+                    if noAd && c.mixed, let men=c.men, men.count==2,
+                       men.allSatisfy({ (0...1).contains($0) }),
+                       let serverKey, let serverIndex=Int(serverKey.suffix(1)) {
+                        index=serverIndex==men[server] ? men[receiver] : 1-men[receiver]
+                    }
+                    p.names[receiver]=person("\(receiver):\(index)") ?? c.names[receiver]
+                    receiverLeft=receiver==0 ? index != deuceIndex : index == deuceIndex
+                }
+                place("returnRacket", receiver, left: receiverLeft)
             }
         }
         p.scores=(0...1).map { i in if s.finished { return "–" }; if s.tb { return String(s.points[i]) }; if s.points[i]==4 { return "AD" }; return ["0","15","30","40"][min(3,max(0,s.points[i]))] }

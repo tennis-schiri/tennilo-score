@@ -469,8 +469,8 @@ private struct DemoWebView: UIViewRepresentable {
 
     // Native UI only: version follows the actual installed build, not the web demo.
     static var menuPolishScript: String {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.7"
-        let encoded = (try? JSONEncoder().encode(version)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"0.4.7\""
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.8"
+        let encoded = (try? JSONEncoder().encode(version)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"0.4.8\""
         return "const tenniloAppVersion = " + encoded + ";\n" + menuPolishJavaScript
     }
 
@@ -679,7 +679,7 @@ function tenniloOfflineUndoStates(){
  return result;
 }
 function tenniloCurrentNativeSnapshot(){
- return {matchID:currentMatchId,config:{mode:config.mode,mixed:!!config.mixed,names:config.names,partners:config.partners,sets:config.sets,games:config.games,deuce:config.deuce,tb:config.tb,finalset:config.finalset,tbEnds:config.tbEnds||'6',...(config.format==='nk4'?{format:'nk4'}:{})},state:tenniloNativeState(state,setupStage,chosenServer),presentation:tenniloDemoPresentation(),sentAt:Date.now()/1000,undoStates:tenniloOfflineUndoStates()};
+ return {matchID:currentMatchId,config:{mode:config.mode,mixed:!!config.mixed,...(config.mixed?{men:config.men}:{}),names:config.names,partners:config.partners,sets:config.sets,games:config.games,deuce:config.deuce,tb:config.tb,finalset:config.finalset,tbEnds:config.tbEnds||'6',...(config.format==='nk4'?{format:'nk4'}:{})},state:tenniloNativeState(state,setupStage,chosenServer),presentation:tenniloDemoPresentation(),sentAt:Date.now()/1000,undoStates:tenniloOfflineUndoStates()};
 }
 // Check the score before replay, never silently merge independent point streams.
 window.TENNILO_NATIVE_REPLAY=function(command){
