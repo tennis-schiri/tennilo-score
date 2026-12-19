@@ -163,7 +163,7 @@ enum OfflineScore {
             if side || setEnd {
                 p.restTitle = setEnd ? (side ? label("SEITENWECHSEL + SATZPAUSE","CHANGE ENDS + SET BREAK") : label("SATZPAUSE","SET BREAK")) : label("SEITENWECHSEL","CHANGE ENDS")
                 p.restStartedAt=time; p.restUntil=time+3
-                if setEnd { p.restLimit=120; p.restTime="02:00" }
+                if setEnd { p.restLimit=120; p.restTime="02:00"; p.restUntil=time+120 }
                 else if side && c.isNK4 && !prior.tb { p.restLimit=60; p.restTime="01:00" }
                 else if side && !prior.tb && s.games.reduce(0,+) != 1 { p.restLimit=90; p.restTime="01:30" }
                 p.phase=p.restTitle ?? ""; p.phaseStyle="rest"
@@ -173,7 +173,7 @@ enum OfflineScore {
                 p.decisionUntil=time+3
             }
         }
-        if operation == "dismissRest", let title=previousPresentation.restTitle {
+        if operation == "dismissRest", previousPresentation.restLimit != 120, let title=previousPresentation.restTitle {
             p.restTitle=title; p.restTime=previousPresentation.restTime; p.restLimit=previousPresentation.restLimit
             p.restStartedAt=previousPresentation.restStartedAt; p.restUntil=time-1
             p.phase=title; p.phaseStyle="rest"

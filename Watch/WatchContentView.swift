@@ -59,7 +59,7 @@ struct WatchContentView: View {
     @State private var coinSide: String? = nil
     @State private var liveDraft: LiveMatchSettings?
     @State private var liveDraftMatchID: String?
-    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.8" }
+    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.9" }
     private func word(_ de: String, _ en: String) -> String { english ? en : de }
 
     var body: some View {
@@ -192,7 +192,9 @@ struct WatchContentView: View {
             }.padding(.top, topInset).padding(.bottom, bottomInset)
                 .frame(width: width, height: height, alignment: .top)
             Group {
-            if s.awaitingServe, let choices = p?.firstServeChoices {
+            if p?.restLimit == 120, let until = p?.restUntil, now.timeIntervalSince1970 < until, dismissedOverlay != until {
+                overlay(title: p?.restTitle ?? word("SATZPAUSE", "SET BREAK"), detail: word("Pause läuft", "Break in progress"), timer: restClock(data, now: now), colors: [hex(0x14273a), hex(0x0a1725)], command: "dismissRest", until: until, setBreak: true, warning: restWarning(data, now: now))
+            } else if s.awaitingServe, let choices = p?.firstServeChoices {
                 selection(title: p?.firstServeTitle ?? word("WER SCHLÄGT ZUERST AUF?", "WHO SERVES FIRST?"), subtitle: p?.firstServeDescription ?? word("Zum Starten des Matches auswählen", "Select to start the match"), choices: p?.firstServeNames ?? choices, labels: p?.firstServeLabels ?? [], commands: ["firstServeA", "firstServeB"], setup: false, back: false)
             } else if s.setupPending, let choices = p?.setupChoices {
                 selection(title: p?.setupTitle ?? "AUFSTELLUNG", subtitle: p?.setupStep ?? "", choices: p?.setupNames ?? choices, labels: p?.setupLabels ?? [], commands: ["setupChoice0", "setupChoice1"], setup: true, back: p?.setupBackVisible ?? false, perspective: p?.setupPerspective ?? word("Blickrichtung: zum Netz ↑", "Facing the net ↑"))
@@ -331,16 +333,16 @@ struct WatchContentView: View {
         }.buttonStyle(StableScoreButtonStyle())
     }
 
-    private func overlay(title: String, detail: String, timer: String?, colors: [Color], command: String, until: Double) -> some View {
+    private func overlay(title: String, detail: String, timer: String?, colors: [Color], command: String, until: Double, setBreak: Bool = false, warning: Bool = false) -> some View {
         Button {
             dismissedOverlay = until
             link.press(command)
         } label: {
             VStack(spacing: 8) {
                 Text(title).font(.system(size: 16, weight: .black)).foregroundStyle(timer != nil || command == "dismissRest" ? hex(0xbce7ff) : hex(0xd9ff9a)).multilineTextAlignment(.center)
-                if let timer { Text(timer).font(.system(size: 35, weight: .black)).monospacedDigit() }
+                if let timer { Text(timer).font(.system(size: 35, weight: .black)).monospacedDigit().foregroundStyle(warning ? Color.red : Color.white) }
                 if !detail.isEmpty { Text(detail).font(.system(size: command == "dismissRest" ? 10 : 13, weight: .bold)).foregroundStyle(command == "dismissRest" ? hex(0x8db9d1) : .white).multilineTextAlignment(.center) }
-                Text(word("Zum Schließen tippen", "Tap to dismiss")).font(.system(size: 9)).foregroundStyle(muted)
+                Text(setBreak ? word("Weiter zum nächsten Satz", "Continue to next set") : word("Zum Schließen tippen", "Tap to dismiss")).font(.system(size: 9)).foregroundStyle(muted)
             }.padding(8).frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing))
         }.buttonStyle(.plain)

@@ -469,8 +469,8 @@ private struct DemoWebView: UIViewRepresentable {
 
     // Native UI only: version follows the actual installed build, not the web demo.
     static var menuPolishScript: String {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.8"
-        let encoded = (try? JSONEncoder().encode(version)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"0.4.8\""
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.9"
+        let encoded = (try? JSONEncoder().encode(version)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"0.4.9\""
         return "const tenniloAppVersion = " + encoded + ";\n" + menuPolishJavaScript
     }
 
@@ -694,7 +694,7 @@ window.TENNILO_NATIVE_REPLAY=function(command){
   // sequence at once must not be blocked by a newly generated break overlay.
   if(op==='pointA'||op==='pointB'){state.rest=null;state.decisionBanner=null;clearTimeout(restBannerTimer);clearTimeout(decisionBannerTimer);}
   if(op==='dismissRest'||op==='dismissDecision'){
-   if(op==='dismissRest'){if(state.rest)state.rest.largeUntil=Date.now()-1;clearTimeout(restBannerTimer)}else{if(state.decisionBanner)state.decisionBanner.largeUntil=Date.now()-1;clearTimeout(decisionBannerTimer)}
+   if(op==='dismissRest'){if(state.rest?.limit===120)state.rest=null;else if(state.rest)state.rest.largeUntil=Date.now()-1;clearTimeout(restBannerTimer)}else{if(state.decisionBanner)state.decisionBanner.largeUntil=Date.now()-1;clearTimeout(decisionBannerTimer)}
    render();tenniloPublishNative();return JSON.stringify({result:'applied',snapshot:tenniloCurrentNativeSnapshot(),record:archiveSnapshot()});
   }
  }
@@ -709,7 +709,7 @@ function tenniloEnsureMobileSetup(){
  const view=document.getElementById('view-match');
  const visible=id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden')};
  const sourceId=!view.classList.contains('hidden')&&!visible('phoneMenu')&&!phone.classList.contains('is-scoreboard')?
-  ['watchFirstServe','watchSetup','watchFinishOverlay','watchDecisionOverlay','watchRestOverlay'].find(id=>visible(id)&&
+  (state.rest?.limit===120?['watchRestOverlay','watchFirstServe','watchSetup','watchFinishOverlay','watchDecisionOverlay']:['watchFirstServe','watchSetup','watchFinishOverlay','watchDecisionOverlay','watchRestOverlay']).find(id=>visible(id)&&
    (id!=='watchFirstServe'||tenniloPreparedMatch===currentMatchId||!state.awaitingServe)):null;
  if(!sourceId){if(pane)pane.remove();return;}
  const source=document.getElementById(sourceId);
@@ -1051,17 +1051,40 @@ function tenniloRestLimit(kind){
  return kind==='set'||kind==='both'?120:kind==='side'?(isNK4()?60:90):null;
 }
 const tenniloSetRest045=setRest;
-setRest=function(kind){tenniloSetRest045(kind);if(state.rest?.showTimer)state.rest.limit=tenniloRestLimit(kind);};
+setRest=function(kind){
+ tenniloSetRest045(kind);
+ if(state.rest?.showTimer){
+  state.rest.limit=tenniloRestLimit(kind);
+  if(state.rest.limit===120){
+   state.rest.largeUntil=state.rest.start+120000;
+   clearTimeout(restBannerTimer);
+   restBannerTimer=setTimeout(()=>{if(state?.rest)renderRest()},120100);
+  }
+ }
+};
 const tenniloRenderRest045=renderRest;
 renderRest=function(){
  if(state?.rest?.showTimer)state.rest.limit=tenniloRestLimit(state.rest.kind);
+ if(state?.rest?.limit===120&&Date.now()>=state.rest.largeUntil){
+  state.rest=null;clearTimeout(restBannerTimer);
+  render();return;
+ }
  tenniloRenderRest045();
  if(state?.rest?.showTimer&&state.rest.limit!=null){
   const left=state.rest.limit-Math.floor((Date.now()-state.rest.start)/1000);
   $('matchphase').classList.toggle('tennilo-time-warning',left<=30);
+  $('watchRestOverlayTime').style.color=left<=30?'#ff7373':'';
+  if(state.rest.limit===120)$('watchRestOverlayTime').nextElementSibling.textContent=tenniloWord('Weiter zum nächsten Satz · tippen','Continue to next set · tap');
+  else $('watchRestOverlayTime').nextElementSibling.textContent=tenniloWord('Pause läuft','Break in progress');
   tenniloWarn('rest:'+currentMatchId+':'+state.rest.start,left,30);
  }
 };
+// A tap explicitly ends the set break; the next lineup is then revealed.
+$('watchRestOverlay').addEventListener('click',e=>{
+ if(state?.rest?.limit!==120)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ state.rest=null;clearTimeout(restBannerTimer);render();window.TENNILO_NATIVE_PUSH();
+},true);
 const tenniloPrep=document.createElement('div');
 tenniloPrep.id='tenniloPrep045';
 const tenniloButton=(id,fn,parent=tenniloPrep)=>{

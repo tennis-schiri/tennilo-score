@@ -95,13 +95,16 @@ private struct ScoreLaunchIntro: View {
 
 struct ScoreReleaseLogContent: View {
     let english: Bool
-    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.8" }
+    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.9" }
     private var build: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "–" }
     private func word(_ de: String, _ en: String) -> String { english ? en : de }
 
     // New releases are added at the top; older entries remain visible.
     private var releases: [(String, [String])] {
         [
+            ("0.4.9", [
+                word("Satzpause vor der neuen Doppel-Aufstellung, mit vollständigem Countdown.", "Set break before the new doubles lineup, with full countdown.")
+            ]),
             ("0.4.8", [
                 word("Aufschlag- und Rückschlagsymbole wechseln auch offline auf die richtige Seite.", "Serve and return icons switch to the correct side even when offline.")
             ]),

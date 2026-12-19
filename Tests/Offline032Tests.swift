@@ -69,6 +69,19 @@ import Foundation
       if isNK4 {assert(overlay.presentation?.restLimit == 60)} else {assert(overlay.presentation?.restLimit == nil)}
       act(&overlay,"dismissRest");assert(overlay.presentation?.restTitle == "SEITENWECHSEL")
   }
+  // A set break remains visible for the full two minutes unless explicitly ended.
+  var setBreakDouble=make(games:4,deuce:"noad",mode:"double")
+  setBreakDouble.presentation=basePresentation
+  setBreakDouble.state.games=[3,0];setBreakDouble.state.points=[3,0]
+  setBreakDouble.state.serveOrder=["0:0","1:0","0:1","1:1"]
+  setBreakDouble.state.receiveDeuce=["0:0","1:0"];setBreakDouble.state.setupCount=2
+  act(&setBreakDouble,"pointA")
+  assert(setBreakDouble.state.setupPending && setBreakDouble.presentation?.restLimit == 120)
+  assert(setBreakDouble.presentation?.restUntil == setBreakDouble.sentAt+120)
+  assert(setBreakDouble.presentation?.restTime == "02:00")
+  act(&setBreakDouble,"dismissRest")
+  assert(setBreakDouble.state.setupPending && setBreakDouble.presentation?.restUntil == nil)
+  assert(setBreakDouble.presentation?.setupChoices != nil)
   var pauses=make(games:6,deuce:"noad");pauses.presentation=basePresentation
   game(&pauses,0);game(&pauses,0);game(&pauses,0);assert(pauses.presentation?.restLimit == 90)
   game(&pauses,0);game(&pauses,0);game(&pauses,0);assert(pauses.presentation?.restLimit == 120)
