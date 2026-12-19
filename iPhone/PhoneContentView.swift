@@ -469,8 +469,8 @@ private struct DemoWebView: UIViewRepresentable {
 
     // Native UI only: version follows the actual installed build, not the web demo.
     static var menuPolishScript: String {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.5"
-        let encoded = (try? JSONEncoder().encode(version)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"0.4.5\""
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.6"
+        let encoded = (try? JSONEncoder().encode(version)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"0.4.6\""
         return "const tenniloAppVersion = " + encoded + ";\n" + menuPolishJavaScript
     }
 
@@ -705,6 +705,7 @@ function tenniloEnsureMobileSetup(){
  const phone=document.getElementById('phone');
  if(!phone||!state)return;
  let pane=document.getElementById('tenniloNativeSetup');
+ if(tenniloWarmupDeadline!==null){pane?.remove();return;}
  const view=document.getElementById('view-match');
  const visible=id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden')};
  const sourceId=!view.classList.contains('hidden')&&!visible('phoneMenu')&&!phone.classList.contains('is-scoreboard')?
@@ -977,7 +978,9 @@ const tenniloOriginalPhoneMenuClick=phoneMenuClick;
 phoneMenuClick=function(index){
  const origin=$('watchMenu'+watchMenuScreen),original=origin?.querySelectorAll('button')[index];
  if(original?.classList.contains('wm-config')&&tenniloLiveToken()){tenniloOpenLiveEditor();return;}
- if(original?.id==='watchConfirmReset'){tenniloCloseLiveEditor();}
+ if(original?.id==='watchConfirmReset'){
+  tenniloCloseLiveEditor();tenniloResetPreparation046();
+ }
  tenniloOriginalPhoneMenuClick(index);
 };
 // Leaving settings cancels an uncommitted draft without altering the match.
@@ -1020,7 +1023,7 @@ window.TENNILO_NATIVE_ACTION=function(command){
  tenniloCloseLiveEditor();
  for(const [id,value] of Object.entries(fields))$(id).value=value;
  modeFields();renderPhoneGenderSelections();syncPhoneToWatch();initConfig();
- if(d.warmup===true){tenniloFirstChoice=d.first;tenniloCoinNote=typeof d.coinNote==='string'?d.coinNote.slice(0,250):'';switchTab('settings');tenniloBeginWarmup();return 'applied';}
+ if(d.warmup===true){tenniloWarmupDeadline=null;tenniloFirstChoice=d.first;tenniloCoinNote=typeof d.coinNote==='string'?d.coinNote.slice(0,250):'';return tenniloBeginWarmup(true)?'applied':'blocked';}
  tenniloWarmupDeadline=null;tenniloFirstChoice=null;tenniloCoinNote='';
  watchConfigOpen=false;fresh();tenniloPreparedMatch=currentMatchId;
  chooseFirstServe(d.first);if(typeof d.coinNote==='string'&&d.coinNote){event(d.coinNote.slice(0,250));render();}switchTab('match');window.TENNILO_NATIVE_PUSH();
@@ -1076,7 +1079,13 @@ const tenniloMenuAnchor=$('phoneMenu')?.querySelector('.wm-about');
 if(tenniloMenuAnchor)tenniloMenuAnchor.insertAdjacentElement('beforebegin',tenniloHapticMenu);
 const tenniloBreak=document.createElement('div');tenniloBreak.id='tenniloBreak045';tenniloBreak.hidden=true;
 $('view-match').prepend(tenniloBreak);
+const tenniloWarmPanel=document.createElement('section');tenniloWarmPanel.id='tenniloWarmPanel046';tenniloWarmPanel.hidden=true;
+const tenniloWarmTitle=document.createElement('strong');tenniloWarmTitle.textContent='WARM-UP';tenniloWarmPanel.appendChild(tenniloWarmTitle);
+const tenniloWarmClock=document.createElement('div');tenniloWarmClock.className='warm-clock';tenniloWarmClock.setAttribute('role','timer');tenniloWarmPanel.appendChild(tenniloWarmClock);
+const tenniloWarmStart=tenniloButton('tenniloWarmStart046',()=>tenniloStartPrepared046(),tenniloWarmPanel);tenniloWarmStart.classList.add('primary');
+$('view-match').prepend(tenniloWarmPanel);
 const tenniloStyle045=document.createElement('style');tenniloStyle045.textContent='#tenniloPrep045{display:grid;gap:8px;margin:12px 0}#tenniloPrep045[hidden],#tenniloCoin045Panel[hidden],#tenniloBreak045[hidden]{display:none!important}#tenniloPrep045 .btn{margin:0}#tenniloPrep045 .tennilo-time-warning,#tenniloBreak045.tennilo-time-warning,#matchphase.tennilo-time-warning{color:#ff7373!important}#tenniloBreak045{border:1px solid #547084;border-radius:12px;padding:12px;text-align:center;font-weight:800;margin:8px 0;color:#bce7ff}#tenniloCoin045Panel{display:grid;gap:6px;padding:8px;border:1px solid #547084;border-radius:12px}';
+tenniloStyle045.textContent+=' #tenniloWarmPanel046[hidden]{display:none!important} #tenniloWarmPanel046{display:grid;gap:14px;text-align:center;padding:24px 12px;border:1px solid #547084;border-radius:16px;margin:12px 0;color:#bce7ff} #tenniloWarmPanel046 .warm-clock{font-size:clamp(48px,16vw,86px);font-weight:900;color:#bcf75c;font-variant-numeric:tabular-nums} #tenniloWarmPanel046 .warm-clock.tennilo-time-warning{color:#ff7373}';
 document.head.appendChild(tenniloStyle045);tenniloCoinPanel.id='tenniloCoin045Panel';
 let tenniloTossWinner=null,tenniloTossSide=null;
 function tenniloDraftName(side){
@@ -1100,39 +1109,73 @@ function tenniloDrawCoin(){
  }
  option(tenniloWord('Überspringen','Skip'),()=>{tenniloFirstChoice=null;tenniloCoinNote='';tenniloCoinPanel.hidden=true;});
 }
-function tenniloBeginWarmup(){
- if(tenniloWarmupDeadline!==null)return;
- if(!state.finished&&!state.awaitingServe&&state.pointCount>0)return;
- tenniloWarmupDeadline=Date.now()+300000;tenniloTick045();window.TENNILO_NATIVE_PUSH();
+
+function tenniloClearCoin046(){
+ tenniloFirstChoice=null;tenniloCoinNote='';tenniloTossWinner=null;tenniloTossSide=null;tenniloCoinPanel.hidden=true;
 }
+function tenniloResetPreparation046(){
+ persistCurrentMatch();
+ tenniloWarmupDeadline=null;tenniloClearCoin046();
+ watchConfigOpen=false;initConfig();fresh();tenniloPreparedMatch=null;
+ tenniloTick045();window.TENNILO_NATIVE_PUSH();
+}
+function tenniloBeginWarmup(fromWatch=false){
+ if(tenniloWarmupDeadline!==null)return false;
+ if(!validMixedPlayers())return false;
+ if(!fromWatch&&!state.finished&&!state.awaitingServe&&
+    !confirm(tenniloWord('Neues Match vorbereiten? Das bisherige Match bleibt im Archiv.','Prepare a new match? The previous match stays in the archive.')))return false;
+ persistCurrentMatch();
+ watchConfigOpen=false;initConfig();
+ // Set the deadline before the first render or snapshot of the new match.
+ tenniloWarmupDeadline=Date.now()+300000;fresh();tenniloPreparedMatch=currentMatchId;
+ switchTab('match');$('phone').scrollTop=0;tenniloTick045();window.TENNILO_NATIVE_PUSH();
+ return true;
+}
+function tenniloStartPrepared046(){
+ if(tenniloWarmupDeadline===null||!state.awaitingServe)return false;
+ const choice=tenniloFirstChoice,note=tenniloCoinNote;
+ tenniloWarmupDeadline=null;tenniloClearCoin046();
+ tenniloPreparedMatch=currentMatchId;
+ if(choice===0||choice===1){chooseFirstServe(choice);if(note){event(note);render();}}
+ else render();
+ switchTab('match');$('phone').scrollTop=0;tenniloTick045();window.TENNILO_NATIVE_PUSH();
+ return true;
+}
+// While warming up, the settings-page match button starts this same match.
+$('apply').addEventListener('click',e=>{
+ if(tenniloWarmupDeadline===null)return;
+ e.preventDefault();e.stopImmediatePropagation();tenniloStartPrepared046();
+},true);
 $('apply').addEventListener('click',()=>{
  if(tenniloBeforeApply===currentMatchId)return;
  const choice=tenniloFirstChoice,note=tenniloCoinNote;
- tenniloWarmupDeadline=null;tenniloFirstChoice=null;tenniloCoinNote='';tenniloTossWinner=null;tenniloTossSide=null;tenniloCoinPanel.hidden=true;
+ tenniloWarmupDeadline=null;tenniloClearCoin046();
  if(choice===0||choice===1){chooseFirstServe(choice);if(note){event(note);render();}}
  tenniloTick045();window.TENNILO_NATIVE_PUSH();
 });
 const tenniloPrepPreviousAction=window.TENNILO_NATIVE_ACTION;
 window.TENNILO_NATIVE_ACTION=function(command){
- if(command?.operation!=='startWarmupMatch')return tenniloPrepPreviousAction(command);
- if(command.matchID!==currentMatchId||tenniloWarmupDeadline===null)return 'blocked';
- if(!validMixedPlayers()||(!state.finished&&!state.awaitingServe&&state.pointCount>0))return 'blocked';
- const choice=tenniloFirstChoice,note=tenniloCoinNote;
- persistCurrentMatch();tenniloWarmupDeadline=null;tenniloFirstChoice=null;tenniloCoinNote='';tenniloTossWinner=null;tenniloTossSide=null;tenniloCoinPanel.hidden=true;
- watchConfigOpen=false;initConfig();fresh();tenniloPreparedMatch=currentMatchId;
- if(choice===0||choice===1){chooseFirstServe(choice);if(note){event(note);render();}}
- switchTab('match');tenniloTick045();window.TENNILO_NATIVE_PUSH();return 'applied';
+ if(command?.operation!=='startWarmupMatch'){
+  if(tenniloWarmupDeadline!==null&&['firstServeA','firstServeB','pointA','pointB'].includes(command?.operation))return 'blocked';
+  return tenniloPrepPreviousAction(command);
+ }
+ if(command.matchID!==currentMatchId)return 'wrongMatch';
+ return tenniloStartPrepared046()?'applied':'blocked';
 };
 function tenniloTick045(){
  const active=tenniloWarmupDeadline!==null;
  const editing=$('view-settings').classList.contains('native-live-edit');
  tenniloPrep.hidden=editing;
- const canWarm=state.finished||state.awaitingServe||!state.pointCount;
- tenniloWarm.disabled=!canWarm&&!active;
+ tenniloWarm.disabled=active;
+ tenniloWarmPanel.hidden=!active;
+ tenniloWarmStart.textContent=tenniloWord('MATCH STARTEN','START MATCH');
  tenniloCoin.textContent='COIN TOSS · '+tenniloWord('optional','optional');
  const left=active?Math.ceil((tenniloWarmupDeadline-Date.now())/1000):300;
  tenniloWarm.textContent='WARM-UP · '+tenniloClock(left)+(active?'':' · '+tenniloWord('optional','optional'));
  tenniloWarm.classList.toggle('tennilo-time-warning',active&&left<=60);
+ tenniloWarmClock.textContent=tenniloClock(left);
+ tenniloWarmClock.classList.toggle('tennilo-time-warning',left<=60);
+ if(active)$('phoneLiveStatus').textContent='WARM-UP';
  tenniloWarm.setAttribute('aria-disabled',active?'true':'false');
  if(active)tenniloWarn('warm:'+tenniloWarmupDeadline,left,60);
  const hapticText=tenniloWord('Haptik: ','Haptics: ')+(localStorage.getItem(tenniloHapticKey)==='off'?tenniloWord('aus','off'):tenniloWord('an','on'));

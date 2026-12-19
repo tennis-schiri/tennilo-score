@@ -59,7 +59,7 @@ struct WatchContentView: View {
     @State private var coinSide: String? = nil
     @State private var liveDraft: LiveMatchSettings?
     @State private var liveDraftMatchID: String?
-    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.5" }
+    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.6" }
     private func word(_ de: String, _ en: String) -> String { english ? en : de }
 
     var body: some View {
