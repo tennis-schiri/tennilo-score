@@ -103,7 +103,8 @@ struct ScoreReleaseLogContent: View {
     private var releases: [(String, [String])] {
         [
             ("0.4.9", [
-                word("Satzpause vor der neuen Doppel-Aufstellung, mit vollständigem Countdown.", "Set break before the new doubles lineup, with full countdown.")
+                word("Satzpause vor der neuen Doppel-Aufstellung, mit vollständigem Countdown.", "Set break before the new doubles lineup, with full countdown."),
+                word("Kurzanleitung auf iPhone und Watch in Deutsch und Englisch aktualisiert.", "Updated German and English quick guides on iPhone and Watch.")
             ]),
             ("0.4.8", [
                 word("Aufschlag- und Rückschlagsymbole wechseln auch offline auf die richtige Seite.", "Serve and return icons switch to the correct side even when offline.")
@@ -173,16 +174,17 @@ struct ScoreWatchGuide: View {
     private func word(_ de: String, _ en: String) -> String { english ? en : de }
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
-            Text(word("1. Match starten", "1. Start a match")).font(.headline)
-            Text(word("Am iPhone die Regeln und Namen festlegen oder auf der Watch Zahnrad → Neues Match. Das iPhone muss erreichbar sein.", "Set rules and names on iPhone or tap the Watch gear → New match. The iPhone must be reachable."))
-            Text(word("2. Aufschlag auswählen", "2. Choose server")).font(.headline)
-            Text(word("Aufschläger wählen. Im Doppel/Mixed auch die Return-Position bestimmen.", "Choose the server. In doubles/mixed, also select the return position."))
-            Text(word("3. Punkte zählen", "3. Score points")).font(.headline)
-            Text(word("Nach jedem Ballwechsel das Feld des Punktgewinners antippen. UNDO korrigiert den letzten Schritt.", "After each rally, tap the point winner. UNDO reverses the last step."))
-            Text(word("4. Anzeigen und Hinweise", "4. Score and alerts")).font(.headline)
-            Text(word("Satzstand, Punkte, Aufschlag, Matchdauer und Hinweise beachten. Vollbildhinweise antippen, um sie zu schließen.", "Check sets, points, server, elapsed time and alerts. Tap full-screen notices to dismiss."))
-            Text(word("5. Verbindung", "5. Connection")).font(.headline)
-            Text(word("Orange Zahl: offene Aktionen. Bei Rückkehr der Verbindung Spielstand auf beiden Geräten prüfen.", "Orange number: pending actions. When the connection returns, check the score on both devices."))
+            Text("TENNILO Score · v" + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.9")).foregroundStyle(.secondary)
+            Text(word("1. Match vorbereiten", "1. Prepare a match")).font(.headline)
+            Text(word("Regeln und Namen am iPhone festlegen oder auf der Watch Zahnrad → Neues Match. Das iPhone muss erreichbar sein.", "Set rules and names on iPhone or tap Watch gear → New match. The iPhone must be reachable."))
+            Text(word("2. Coin Toss und Warm-up", "2. Coin toss and warm-up")).font(.headline)
+            Text(word("Beides optional. Münzwurf: Aufschlag, Rückschlag oder Platzseite wählen. Warm-up: 5 Minuten, Warnung bei 1:00. Nach Ablauf zählt die Uhr rot weiter. Match starten beendet die Uhr jederzeit.", "Both optional. Coin toss: choose serve, receive or an end. Warm-up: 5 minutes, alert at 1:00. Overtime counts up in red. Start match ends warm-up at any time."))
+            Text(word("3. Match starten und zählen", "3. Start and score")).font(.headline)
+            Text(word("Ersten Aufschläger wählen, falls noch offen. Im Doppel/Mixed auch die Return-Position bestimmen. Nach jedem Ballwechsel das Feld des Punktgewinners antippen. UNDO korrigiert die letzte Aktion.", "Choose the first server if not already selected. In doubles/mixed, also choose the receiving position. Tap the point winner after each rally. UNDO reverses the last action."))
+            Text(word("4. Anzeige und Pausen", "4. Score and breaks")).font(.headline)
+            Text(word("Ball = Aufschlag, Schläger = Rückschlag im Doppel/Mixed. Links/rechts aus deiner Sicht. Seitenwechsel 90 s (NK4: 60 s), Satzpause 120 s; Warnung bei 30 s. Satzpause abwarten oder antippen, dann neue Aufstellung wählen. Haptik im Menü abschaltbar.", "Ball = server, racket = receiver in doubles/mixed. Left/right from your perspective. Changeovers 90 s (NK4: 60 s), set breaks 120 s; alert at 30 s. Wait or tap to end a set break, then choose the new lineup. Haptics can be disabled in the menu."))
+            Text(word("5. Verbindung und Archiv", "5. Connection and archive")).font(.headline)
+            Text(word("Orange Zahl: offene Aktionen. Die Watch zählt lokal weiter. Nach der Synchronisierung beide Spielstände prüfen. Neues Match beginnt bei 0:0; vorherige Matches bleiben im iPhone-Archiv.", "Orange number: pending actions. Watch scoring continues locally. Check both scores after syncing. A new match starts at 0:0; previous matches remain in the iPhone archive."))
             Divider()
             Text(word("Vollständige PDF-Anleitung: iPhone → Zahnrad → Kurzanleitung.", "Complete PDF guide: iPhone → gear → Quick guide.")).foregroundStyle(.secondary)
         }
