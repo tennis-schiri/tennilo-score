@@ -72,3 +72,36 @@ trailer
 startxref
 3014
 %%EOF
+
+4 0 obj
+<<
+/Contents [8 0 R 9 0 R] /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 7 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+9 0 obj
+<< /Length 575 >>
+stream
+q
+BT /F2 13 Tf 0.24 0.44 0.14 rg 1 0 0 1 43 120 Tm (06) Tj ET
+BT /F2 13 Tf 0.08 0.14 0.22 rg 1 0 0 1 75 120 Tm (Show the score when raising your wrist) Tj ET
+BT /F1 11 Tf 0.08 0.14 0.22 rg 1 0 0 1 75 101 Tm (On iPhone: Watch app > My Watch > General > Return to Clock > TENNILO Score.) Tj ET
+BT /F1 11 Tf 0.08 0.14 0.22 rg 1 0 0 1 75 87 Tm (Choose Custom > After 1 hour. In Display & Brightness, enable Wake on Wrist Raise.) Tj ET
+BT /F1 11 Tf 0.08 0.14 0.22 rg 1 0 0 1 75 73 Tm (Turn off Theater Mode. Open the app before play; reopen it after extended inactivity.) Tj ET
+Q
+endstream
+endobj
+xref
+4 1
+0000003406 00000 n 
+9 1
+0000003617 00000 n 
+trailer
+<< /Size 10 /Root 5 0 R /Info 6 0 R /Prev 3014 >>
+startxref
+4242
+%%EOF

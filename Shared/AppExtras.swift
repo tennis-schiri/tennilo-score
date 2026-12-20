@@ -104,7 +104,8 @@ struct ScoreReleaseLogContent: View {
         [
             ("0.4.9", [
                 word("Satzpause vor der neuen Doppel-Aufstellung, mit vollständigem Countdown.", "Set break before the new doubles lineup, with full countdown."),
-                word("Kurzanleitung auf iPhone und Watch in Deutsch und Englisch aktualisiert.", "Updated German and English quick guides on iPhone and Watch.")
+                word("Kurzanleitung auf iPhone und Watch in Deutsch und Englisch aktualisiert.", "Updated German and English quick guides on iPhone and Watch."),
+                word("Hinweis zur Watch-Anzeige beim Armheben ergänzt.", "Added instructions for displaying the score on wrist raise.")
             ]),
             ("0.4.8", [
                 word("Aufschlag- und Rückschlagsymbole wechseln auch offline auf die richtige Seite.", "Serve and return icons switch to the correct side even when offline.")
@@ -186,6 +187,8 @@ struct ScoreWatchGuide: View {
             Text(word("5. Verbindung und Archiv", "5. Connection and archive")).font(.headline)
             Text(word("Orange Zahl: offene Aktionen. Die Watch zählt lokal weiter. Nach der Synchronisierung beide Spielstände prüfen. Neues Match beginnt bei 0:0; vorherige Matches bleiben im iPhone-Archiv.", "Orange number: pending actions. Watch scoring continues locally. Check both scores after syncing. A new match starts at 0:0; previous matches remain in the iPhone archive."))
             Divider()
+            Text(word("6. Anzeige beim Armheben", "6. Show score on wrist raise")).font(.headline)
+            Text(word("iPhone: Watch-App > Meine Watch > Allgemein > Zur Uhr zurück > TENNILO Score > Eigene > Nach 1 Stunde. Unter Anzeige & Helligkeit Durch Armheben aktivieren einschalten; Theatermodus aus. App vor dem Match öffnen, nach längerer Inaktivität ggf. erneut öffnen.", "iPhone: Watch app > My Watch > General > Return to Clock > TENNILO Score > Custom > After 1 hour. In Display & Brightness enable Wake on Wrist Raise; turn off Theater Mode. Open the app before play and reopen after extended inactivity."))
             Text(word("Vollständige PDF-Anleitung: iPhone → Zahnrad → Kurzanleitung.", "Complete PDF guide: iPhone → gear → Quick guide.")).foregroundStyle(.secondary)
         }
         .font(.caption)

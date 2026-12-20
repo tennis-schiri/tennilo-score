@@ -236,7 +236,7 @@
 					"PRODUCT_BUNDLE_IDENTIFIER" = "de.tennilo.score";
 					"PRODUCT_NAME" = "$(TARGET_NAME)";
                     "MARKETING_VERSION" = "0.4.9";
-                    "CURRENT_PROJECT_VERSION" = 56;
+                    "CURRENT_PROJECT_VERSION" = 57;
 					SDKROOT = iphoneos;
 					"SWIFT_VERSION" = "5.0";
 					"SWIFT_EMIT_LOC_STRINGS" = YES;
@@ -262,7 +262,7 @@
 					"PRODUCT_BUNDLE_IDENTIFIER" = "de.tennilo.score";
 					"PRODUCT_NAME" = "$(TARGET_NAME)";
                     "MARKETING_VERSION" = "0.4.9";
-                    "CURRENT_PROJECT_VERSION" = 56;
+                    "CURRENT_PROJECT_VERSION" = 57;
 					SDKROOT = iphoneos;
 					"SWIFT_VERSION" = "5.0";
 					"SWIFT_EMIT_LOC_STRINGS" = YES;
@@ -296,7 +296,7 @@
 					"PRODUCT_BUNDLE_IDENTIFIER" = "de.tennilo.score.watchkitapp";
 					"PRODUCT_NAME" = "$(TARGET_NAME)";
                     "MARKETING_VERSION" = "0.4.9";
-                    "CURRENT_PROJECT_VERSION" = 56;
+                    "CURRENT_PROJECT_VERSION" = 57;
 					SDKROOT = watchos;
 					"SWIFT_VERSION" = "5.0";
 					"SWIFT_EMIT_LOC_STRINGS" = YES;
@@ -326,7 +326,7 @@
 					"PRODUCT_BUNDLE_IDENTIFIER" = "de.tennilo.score.watchkitapp";
 					"PRODUCT_NAME" = "$(TARGET_NAME)";
                     "MARKETING_VERSION" = "0.4.9";
-                    "CURRENT_PROJECT_VERSION" = 56;
+                    "CURRENT_PROJECT_VERSION" = 57;
 					SDKROOT = watchos;
 					"SWIFT_VERSION" = "5.0";
 					"SWIFT_EMIT_LOC_STRINGS" = YES;
