@@ -1103,7 +1103,7 @@ if(tenniloMenuAnchor)tenniloMenuAnchor.insertAdjacentElement('beforebegin',tenni
 const tenniloBreak=document.createElement('div');tenniloBreak.id='tenniloBreak045';tenniloBreak.hidden=true;
 $('view-match').prepend(tenniloBreak);
 const tenniloWarmPanel=document.createElement('section');tenniloWarmPanel.id='tenniloWarmPanel046';tenniloWarmPanel.hidden=true;
-const tenniloWarmTitle=document.createElement('strong');tenniloWarmTitle.textContent='WARM-UP';tenniloWarmPanel.appendChild(tenniloWarmTitle);
+const tenniloWarmTitle=document.createElement('strong');tenniloWarmTitle.textContent=tenniloWord('EINSPIELEN','WARM-UP');tenniloWarmPanel.appendChild(tenniloWarmTitle);
 const tenniloWarmClock=document.createElement('div');tenniloWarmClock.className='warm-clock';tenniloWarmClock.setAttribute('role','timer');tenniloWarmPanel.appendChild(tenniloWarmClock);
 const tenniloWarmStart=tenniloButton('tenniloWarmStart046',()=>tenniloStartPrepared046(),tenniloWarmPanel);tenniloWarmStart.classList.add('primary');
 $('view-match').prepend(tenniloWarmPanel);
@@ -1192,13 +1192,14 @@ function tenniloTick045(){
  tenniloWarm.disabled=active;
  tenniloWarmPanel.hidden=!active;
  tenniloWarmStart.textContent=tenniloWord('MATCH STARTEN','START MATCH');
- tenniloCoin.textContent='COIN TOSS · '+tenniloWord('optional','optional');
+ tenniloCoin.textContent=tenniloWord('MÜNZWURF','COIN TOSS')+' · '+tenniloWord('optional','optional');
  const left=active?Math.ceil((tenniloWarmupDeadline-Date.now())/1000):300;
- tenniloWarm.textContent='WARM-UP · '+tenniloClock(left)+(active?'':' · '+tenniloWord('optional','optional'));
+ tenniloWarmTitle.textContent=tenniloWord('EINSPIELEN','WARM-UP');
+ tenniloWarm.textContent=tenniloWord('EINSPIELEN','WARM-UP')+' · '+tenniloClock(left)+(active?'':' · '+tenniloWord('optional','optional'));
  tenniloWarm.classList.toggle('tennilo-time-warning',active&&left<=60);
  tenniloWarmClock.textContent=tenniloClock(left);
  tenniloWarmClock.classList.toggle('tennilo-time-warning',left<=60);
- if(active)$('phoneLiveStatus').textContent='WARM-UP';
+ if(active)$('phoneLiveStatus').textContent=tenniloWord('EINSPIELEN','WARM-UP');
  tenniloWarm.setAttribute('aria-disabled',active?'true':'false');
  if(active)tenniloWarn('warm:'+tenniloWarmupDeadline,left,60);
  const hapticText=tenniloWord('Haptik: ','Haptics: ')+(localStorage.getItem(tenniloHapticKey)==='off'?tenniloWord('aus','off'):tenniloWord('an','on'));

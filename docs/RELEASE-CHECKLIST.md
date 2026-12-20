@@ -8,7 +8,7 @@ Bei jeder neuen Version vor dem Push auf main:
 - [ ] Beide A4-PDFs (ohne Bilder) in `iPhone/DemoResources/` auf die aktuelle Version bringen:
   - `TENNILO-Score-Kurzanleitung-A4.pdf`
   - `TENNILO-Score-Quick-Start-Guide-A4.pdf`
-- [ ] PDF-Inhalt und einseitiges A4-Layout visuell prüfen; beide Sprachen fachlich abgleichen.
+- [ ] PDF-Inhalt und zweiseitiges A4-Layout visuell prüfen; beide Sprachen fachlich abgleichen.
 - [ ] Dieselben PDFs in `tennis-schiri/tennilo-website` unter `public/assets/` übernehmen; Downloads auf DE/EN-Score-Seiten aktuell halten. Dateiprüfsummen müssen übereinstimmen.
 - [ ] Versions- und Buildnummer aller iPhone-/Watch-Targets prüfen.
 - [ ] Relevante Tests durchführen; Push auf main startet Xcode Cloud.

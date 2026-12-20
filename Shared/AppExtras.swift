@@ -105,7 +105,8 @@ struct ScoreReleaseLogContent: View {
             ("0.4.9", [
                 word("Satzpause vor der neuen Doppel-Aufstellung, mit vollständigem Countdown.", "Set break before the new doubles lineup, with full countdown."),
                 word("Kurzanleitung auf iPhone und Watch in Deutsch und Englisch aktualisiert.", "Updated German and English quick guides on iPhone and Watch."),
-                word("Hinweis zur Watch-Anzeige beim Armheben ergänzt.", "Added instructions for displaying the score on wrist raise.")
+                word("Hinweis zur Watch-Anzeige beim Armheben ergänzt.", "Added instructions for displaying the score on wrist raise."),
+                word("Kurzanleitung auf zwei A4-Seiten erweitert; deutsche Begriffe Münzwurf und Einspielen in der App.", "Expanded quick guides to two A4 pages; localized German coin toss and warm-up labels.")
             ]),
             ("0.4.8", [
                 word("Aufschlag- und Rückschlagsymbole wechseln auch offline auf die richtige Seite.", "Serve and return icons switch to the correct side even when offline.")
@@ -115,12 +116,12 @@ struct ScoreReleaseLogContent: View {
             ]),
             ("0.4.6", [
                 word("Neues Match startet mit 0:0; vorheriger Spielstand bleibt im Archiv.", "New matches start at 0:0; previous scores remain in the archive."),
-                word("Warm-up startet sichtbar mit eigener Uhr und Matchstart-Button.", "Warm-up opens a dedicated clock with a start match button.")
+                word("Einspielen startet sichtbar mit eigener Uhr und Matchstart-Button.", "Warm-up opens a dedicated clock with a start match button.")
             ]),
             ("0.4.5", [
                 word("Optionaler Münzwurf und Einschlaguhr vor Matchstart.", "Optional coin toss and warm-up clock before match start."),
                 word("Zeitwarnungen bei Einschlagen, Seitenwechsel und Satzpause.", "Timing alerts during warm-up, changeovers and set breaks."),
-                word("Abschaltbare Haptik und roter Warm-up-Nachlauf.", "Switchable haptics and red warm-up overtime.")
+                word("Abschaltbare Haptik und roter Nachlauf der Einspieluhr.", "Switchable haptics and red warm-up overtime.")
             ]),
             ("0.4.4", [
                 word("Kurzanleitung direkt in der App, auch offline.", "In-app quick guide, available offline."),
@@ -178,8 +179,8 @@ struct ScoreWatchGuide: View {
             Text("TENNILO Score · v" + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.9")).foregroundStyle(.secondary)
             Text(word("1. Match vorbereiten", "1. Prepare a match")).font(.headline)
             Text(word("Regeln und Namen am iPhone festlegen oder auf der Watch Zahnrad → Neues Match. Das iPhone muss erreichbar sein.", "Set rules and names on iPhone or tap Watch gear → New match. The iPhone must be reachable."))
-            Text(word("2. Coin Toss und Warm-up", "2. Coin toss and warm-up")).font(.headline)
-            Text(word("Beides optional. Münzwurf: Aufschlag, Rückschlag oder Platzseite wählen. Warm-up: 5 Minuten, Warnung bei 1:00. Nach Ablauf zählt die Uhr rot weiter. Match starten beendet die Uhr jederzeit.", "Both optional. Coin toss: choose serve, receive or an end. Warm-up: 5 minutes, alert at 1:00. Overtime counts up in red. Start match ends warm-up at any time."))
+            Text(word("2. Münzwurf und Einspielen", "2. Coin toss and warm-up")).font(.headline)
+            Text(word("Beides optional. Münzwurf: Aufschlag, Rückschlag oder Platzseite wählen. Einspielen: 5 Minuten, Warnung bei 1:00. Nach Ablauf zählt die Uhr rot weiter. Match starten beendet die Uhr jederzeit.", "Both optional. Coin toss: choose serve, receive or an end. Warm-up: 5 minutes, alert at 1:00. Overtime counts up in red. Start match ends warm-up at any time."))
             Text(word("3. Match starten und zählen", "3. Start and score")).font(.headline)
             Text(word("Ersten Aufschläger wählen, falls noch offen. Im Doppel/Mixed auch die Return-Position bestimmen. Nach jedem Ballwechsel das Feld des Punktgewinners antippen. UNDO korrigiert die letzte Aktion.", "Choose the first server if not already selected. In doubles/mixed, also choose the receiving position. Tap the point winner after each rally. UNDO reverses the last action."))
             Text(word("4. Anzeige und Pausen", "4. Score and breaks")).font(.headline)

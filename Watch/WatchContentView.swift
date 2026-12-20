@@ -502,9 +502,9 @@ struct WatchContentView: View {
             ProgressView(value: Double(index + 1), total: Double(steps.count)).tint(lime)
             newMatchStepContent(step)
             if step == "review" {
-                menuRow("COIN TOSS · " + word("optional", "optional")) { coinWinner = Int.random(in: 0...1); coinSide = nil; newDraft.coinNote = nil }
+                menuRow(word("MÜNZWURF", "COIN TOSS") + " · " + word("optional", "optional")) { coinWinner = Int.random(in: 0...1); coinSide = nil; newDraft.coinNote = nil }
                 coinChoices
-                menuRow("WARM-UP · 5:00 · " + word("optional", "optional")) { sendDraft(warmup: true) }.disabled(link.pendingCount > 0)
+                menuRow(word("EINSPIELEN", "WARM-UP") + " · 5:00 · " + word("optional", "optional")) { sendDraft(warmup: true) }.disabled(link.pendingCount > 0)
                 menuRow(word("Match starten", "Start match"), primary: true) { sendDraft(warmup: false) }.disabled(link.pendingCount > 0)
             } else {
                 menuRow(word("Weiter", "Next"), primary: true) { newStep = min(index + 1, newMatchSteps.count - 1) }
@@ -557,7 +557,7 @@ struct WatchContentView: View {
         let seconds = abs(left)
         return VStack(spacing: 8) {
             HStack {
-                Text("WARM-UP").font(.headline)
+                Text(word("EINSPIELEN", "WARM-UP")).font(.headline)
                 Spacer()
                 Button { menuPage = "Root"; menuOpen = true } label: { Image(systemName: "gearshape") }.buttonStyle(.plain)
             }
