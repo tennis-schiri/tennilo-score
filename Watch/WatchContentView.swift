@@ -59,7 +59,7 @@ struct WatchContentView: View {
     @State private var coinSide: String? = nil
     @State private var liveDraft: LiveMatchSettings?
     @State private var liveDraftMatchID: String?
-    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.9" }
+    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0" }
     private func word(_ de: String, _ en: String) -> String { english ? en : de }
 
     var body: some View {
@@ -425,10 +425,10 @@ struct WatchContentView: View {
             Text("Tennis-Schiri\nMichael Wiedeck\nHauptstraße 129\n15366 Neuenhagen bei Berlin\n" + word("Deutschland", "Germany")).font(.system(size: 11)).foregroundStyle(hex(0xd5e6f0))
             Link(word("Vollständiges Impressum ↗", "Full imprint ↗"), destination: URL(string: english ? "https://tennilo.de/en/imprint.html" : "https://tennilo.de/impressum.html")!).font(.system(size: 11)).foregroundStyle(hex(0xd0fa99))
         case "Privacy":
-            Text(word("Matchdaten werden lokal gespeichert und zwischen gekoppeltem iPhone und Watch übertragen. Eine TENNILO-Cloud-Synchronisierung ist nicht Bestandteil dieses Teststands.", "Match data is stored locally and exchanged between the paired iPhone and Watch. TENNILO cloud synchronization is not part of this test build.")).font(.system(size: 11)).foregroundStyle(hex(0xd5e6f0))
+            Text(word("Matchdaten werden lokal gespeichert und zwischen gekoppeltem iPhone und Watch übertragen. Eine TENNILO-Cloud-Synchronisierung ist nicht verfügbar.", "Match data is stored locally and exchanged between the paired iPhone and Watch. TENNILO cloud synchronization is not available.")).font(.system(size: 11)).foregroundStyle(hex(0xd5e6f0))
             Link(word("Datenschutz bei TENNILO ↗", "TENNILO privacy policy ↗"), destination: URL(string: english ? "https://tennilo.de/en/privacy.html" : "https://tennilo.de/datenschutz.html")!).font(.system(size: 11)).foregroundStyle(hex(0xd0fa99))
         case "Notice":
-            Text(word("Native Testversion. Punktstände und Regeln bitte unabhängig prüfen. Nicht als alleinige Anzeige bei offiziellen Matches nutzen.", "Native test build. Verify scores and rules independently. Do not use as the sole record for official matches.")).font(.system(size: 11)).foregroundStyle(hex(0xd5e6f0))
+            Text(word("Punktstände und Regeln bitte unabhängig prüfen. Nicht als alleinige Anzeige bei offiziellen Matches nutzen.", "Verify scores and rules independently. Do not use as the sole record for official matches.")).font(.system(size: 11)).foregroundStyle(hex(0xd5e6f0))
             Text("© 2026 TENNILO · Michael Wiedeck").font(.system(size: 10))
         case "Guide":
             ScoreWatchGuide(english: english)

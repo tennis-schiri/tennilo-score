@@ -95,13 +95,18 @@ private struct ScoreLaunchIntro: View {
 
 struct ScoreReleaseLogContent: View {
     let english: Bool
-    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.9" }
+    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0" }
     private var build: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "–" }
     private func word(_ de: String, _ en: String) -> String { english ? en : de }
 
     // New releases are added at the top; older entries remain visible.
     private var releases: [(String, [String])] {
         [
+            ("1.0", [
+                word("Punkte und UNDO direkt im Match auf dem iPhone; eine Apple Watch ist optional.", "Score and undo directly on the iPhone match screen; Apple Watch is optional."),
+                word("Watch-Punkte bleiben bei gesperrtem iPhone lokal erhalten und werden beim Öffnen der App in Reihenfolge verarbeitet.", "Watch points stay on the Watch while iPhone is locked and are processed in order when the app is opened."),
+                word("Kurzanleitungen und Versionslogbuch für den ersten App-Store-Stand aktualisiert.", "Quick guides and version history updated for the first App Store version.")
+            ]),
             ("0.4.9", [
                 word("Satzpause vor der neuen Doppel-Aufstellung, mit vollständigem Countdown.", "Set break before the new doubles lineup, with full countdown."),
                 word("Kurzanleitung auf iPhone und Watch in Deutsch und Englisch aktualisiert.", "Updated German and English quick guides on iPhone and Watch."),
@@ -176,7 +181,7 @@ struct ScoreWatchGuide: View {
     private func word(_ de: String, _ en: String) -> String { english ? en : de }
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
-            Text("TENNILO Score · v" + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.9")).foregroundStyle(.secondary)
+            Text("TENNILO Score · v" + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")).foregroundStyle(.secondary)
             Text(word("1. Match vorbereiten", "1. Prepare a match")).font(.headline)
             Text(word("Regeln und Namen am iPhone festlegen oder auf der Watch Zahnrad → Neues Match. Das iPhone muss erreichbar sein.", "Set rules and names on iPhone or tap Watch gear → New match. The iPhone must be reachable."))
             Text(word("2. Münzwurf und Einspielen", "2. Coin toss and warm-up")).font(.headline)
@@ -186,7 +191,7 @@ struct ScoreWatchGuide: View {
             Text(word("4. Anzeige und Pausen", "4. Score and breaks")).font(.headline)
             Text(word("Ball = Aufschlag, Schläger = Rückschlag im Doppel/Mixed. Links/rechts aus deiner Sicht. Seitenwechsel 90 s (NK4: 60 s), Satzpause 120 s; Warnung bei 30 s. Satzpause abwarten oder antippen, dann neue Aufstellung wählen. Haptik im Menü abschaltbar.", "Ball = server, racket = receiver in doubles/mixed. Left/right from your perspective. Changeovers 90 s (NK4: 60 s), set breaks 120 s; alert at 30 s. Wait or tap to end a set break, then choose the new lineup. Haptics can be disabled in the menu."))
             Text(word("5. Verbindung und Archiv", "5. Connection and archive")).font(.headline)
-            Text(word("Orange Zahl: offene Aktionen. Die Watch zählt lokal weiter. Nach der Synchronisierung beide Spielstände prüfen. Neues Match beginnt bei 0:0; vorherige Matches bleiben im iPhone-Archiv.", "Orange number: pending actions. Watch scoring continues locally. Check both scores after syncing. A new match starts at 0:0; previous matches remain in the iPhone archive."))
+            Text(word("Orange Zahl: offene Aktionen. Die Watch zählt lokal weiter. Bei offenen Aktionen iPhone-App öffnen; danach beide Spielstände prüfen. Neues Match beginnt bei 0:0; vorherige Matches bleiben im iPhone-Archiv.", "Orange number: pending actions. Watch scoring continues locally. Open the iPhone app if actions are pending; check both scores after syncing. A new match starts at 0:0; previous matches remain in the iPhone archive."))
             Divider()
             Text(word("6. Anzeige beim Armheben", "6. Show score on wrist raise")).font(.headline)
             Text(word("iPhone: Watch-App > Meine Watch > Allgemein > Zur Uhr zurück > TENNILO Score > Eigene > Nach 1 Stunde. Unter Anzeige & Helligkeit Durch Armheben aktivieren einschalten; Theatermodus aus. App vor dem Match öffnen, nach längerer Inaktivität ggf. erneut öffnen.", "iPhone: Watch app > My Watch > General > Return to Clock > TENNILO Score > Custom > After 1 hour. In Display & Brightness enable Wake on Wrist Raise; turn off Theater Mode. Open the app before play and reopen after extended inactivity."))

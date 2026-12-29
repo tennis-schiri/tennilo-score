@@ -70,7 +70,7 @@ struct PhoneContentView: View {
             ScorePhoneExtras(page: page, english: host.extrasEnglish)
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { host.pushCurrentMatch() }
+            if phase == .active { host.applicationBecameActive() }
         }
     }
 }
@@ -230,7 +230,7 @@ private struct DemoWebView: UIViewRepresentable {
               let html = String(data: data, encoding: .utf8) else {
             demoSourceStatus = "Mitgelieferte Version fehlt oder ist ungültig"
             loading = false
-            error = "Die mitgelieferte TENNILO-Version konnte nicht geprüft werden. Bitte aktualisiere die App über TestFlight. Matchdaten bleiben erhalten."
+            error = "Die mitgelieferte TENNILO-Version konnte nicht geprüft werden. Bitte aktualisiere die App. Matchdaten bleiben erhalten."
             return
         }
         do {
@@ -246,6 +246,13 @@ private struct DemoWebView: UIViewRepresentable {
 
     func forceWatchSync() {
         transport.forceRefresh()
+        pushCurrentMatch()
+    }
+
+    // A locked/suspended iPhone may receive WatchConnectivity data without
+    // a runnable WebView. Keep the ordered queue and resume on foreground.
+    func applicationBecameActive() {
+        drainCommands()
         pushCurrentMatch()
     }
 
@@ -417,7 +424,8 @@ private struct DemoWebView: UIViewRepresentable {
     }
 
     private func drainCommands() {
-        guard ready, !commandInFlight, let webView, !commands.isEmpty else { return }
+        guard ready, UIApplication.shared.applicationState == .active,
+              !commandInFlight, let webView, !commands.isEmpty else { return }
         let command = commands.removeFirst()
         if processed.contains(command.id), transport.snapshot != nil {
             transport.acknowledge(command.id)
@@ -469,8 +477,8 @@ private struct DemoWebView: UIViewRepresentable {
 
     // Native UI only: version follows the actual installed build, not the web demo.
     static var menuPolishScript: String {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.9"
-        let encoded = (try? JSONEncoder().encode(version)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"0.4.9\""
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
+        let encoded = (try? JSONEncoder().encode(version)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"1.0\""
         return "const tenniloAppVersion = " + encoded + ";\n" + menuPolishJavaScript
     }
 
@@ -503,7 +511,9 @@ private struct DemoWebView: UIViewRepresentable {
  #phone #phoneMenu .phone-menu-head{grid-template-columns:44px minmax(0,1fr) 44px!important;align-items:center!important}
  #phone #phoneMenuClose,#phone #phoneMenuBack{width:44px!important;height:44px!important;touch-action:manipulation}
  #phone #phoneMenu .wm-about .wm-lang::after{content:" · v${tenniloAppVersion}";font-size:.76em;opacity:.72;font-weight:650;white-space:nowrap}
- #tenniloPhonePoints{display:flex;gap:8px;margin:6px 0 14px;min-height:110px}
+ #tenniloPhonePoints{display:flex;gap:8px;margin:6px 0 10px;min-height:110px}
+ #phone #phoneUndo{width:100%;margin:0 0 14px;min-height:44px;touch-action:manipulation}
+ #phone #phoneUndo[hidden]{display:none!important}
  #tenniloPhonePoints[hidden]{display:none!important}
  #tenniloPhonePoints .point{flex:1;min-width:0;width:50%;padding:8px 4px;min-height:104px;touch-action:manipulation;transition:none!important;transform:none!important}
  #tenniloPhonePoints .name{font-size:14px;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
@@ -523,9 +533,9 @@ private struct DemoWebView: UIViewRepresentable {
  function diagnostics(){
   const translations=[
    ['Die Web-Demo speichert','Matchdaten werden lokal gespeichert und zwischen gekoppeltem iPhone und Watch übertragen.','Match data is stored locally and exchanged between the paired iPhone and Watch.'],
-   ['Dies ist ein interaktiver Web-Prototyp','Native Testversion. Punktstände und Regeln bitte unabhängig prüfen. Nicht als alleinige Anzeige bei offiziellen Matches nutzen.','Native test build. Verify scores and rules independently. Do not use as the sole record for official matches.'],
+   ['Dies ist ein interaktiver Web-Prototyp','Punktstände und Regeln bitte unabhängig prüfen. Nicht als alleinige Anzeige bei offiziellen Matches nutzen.','Verify scores and rules independently. Do not use as the sole record for official matches.'],
    ['Beim Neuladen können','Das Match-Archiv wird lokal gespeichert. Die Verbindung zu echten Geräten wird über WatchConnectivity hergestellt.','The match archive is stored locally. Physical devices connect via WatchConnectivity.'],
-   ['Simulation im Browser','Native iPhone-/Apple-Watch-Testversion.','Native iPhone / Apple Watch test build.']
+   ['Simulation im Browser','TENNILO Score für iPhone und Apple Watch.','TENNILO Score for iPhone and Apple Watch.']
   ];
   menu.querySelectorAll('.wm-lang[data-de]').forEach(el=>{
    const row=translations.find(t=>el.dataset.de.startsWith(t[0]));if(!row)return;
@@ -569,28 +579,39 @@ private struct DemoWebView: UIViewRepresentable {
  const original=['A','B'].map(c=>document.getElementById('point'+c));
  if(!match||!summary||original.some(b=>!b))return;
  const box=document.createElement('div');box.id='tenniloPhonePoints';
- box.setAttribute('aria-label','Punkte vergeben');
+ box.setAttribute('role','group');
  const buttons=original.map((source,i)=>{
   const b=document.createElement('button');b.type='button';b.className='point'+(i===0?' self':'');
-  b.addEventListener('click',()=>source.click());box.appendChild(b);return b;
+  b.addEventListener('click',()=>{if(!b.disabled&&!box.hidden)source.click()});box.appendChild(b);return b;
  });
  summary.insertAdjacentElement('afterend',box);
+ const undo=document.getElementById('phoneUndo');
+ const obsoleteNote=undo?.nextElementSibling;
+ if(obsoleteNote?.classList.contains('note'))obsoleteNote.style.display='none';
+ if(undo)box.insertAdjacentElement('afterend',undo);
  function mirror(){
   const visible=id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden')};
   const blocked=['watchFirstServe','watchSetup','watchConfiguration','watchRestOverlay','watchDecisionOverlay','watchFinishOverlay'].some(visible);
-  box.hidden=visible('watchFirstServe')||visible('watchSetup')||visible('watchFinishOverlay');
+  const en=document.documentElement.lang==='en';
+  box.setAttribute('aria-label',en?'Award points':'Punkte vergeben');
+  box.hidden=visible('watchFirstServe')||visible('watchSetup')||visible('watchFinishOverlay')||document.getElementById('tenniloWarmPanel046')?.hidden===false;
+  if(undo)undo.hidden=box.hidden;
   original.forEach((source,i)=>{
    const b=buttons[i];
    const markup=source.innerHTML.replace(/\s+id="[^"]*"/g,'').replaceAll('🏸',`<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Return" style="display:inline-block;vertical-align:middle;color:#bce7ff"><g transform="rotate(40 12 12)"><ellipse cx="12" cy="8" rx="6" ry="7"/><path d="M8 3v10M12 1v14M16 3v10M6.5 5h11M6 8h12M6.5 11h11M10 15l1 3h2l1-3M11 18v5h2v-5"/></g></svg>`);
    if(b.innerHTML!==markup)b.innerHTML=markup;
    b.disabled=blocked||source.disabled;
-   b.setAttribute('aria-label',source.getAttribute('aria-label')||'Punkt');
+   const name=source.querySelector('.name')?.textContent?.trim()||String(i+1);
+   const score=source.querySelector('.score')?.textContent?.trim()||'';
+   b.setAttribute('aria-label',(en?'Point for ':'Punkt für ')+name+(score?', '+score:''));
   });
-  const note=match.querySelector('#phoneUndo + .note');
-  if(note)note.style.display='none';
+
  }
  const watch=document.getElementById('watchHousing');
  if(watch)new MutationObserver(mirror).observe(watch,{subtree:true,attributes:true,attributeFilter:['class','disabled'],childList:true,characterData:true});
+ const warmup=document.getElementById('tenniloWarmPanel046');
+ if(warmup)new MutationObserver(mirror).observe(warmup,{attributes:true,attributeFilter:['hidden']});
+ new MutationObserver(mirror).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  mirror();
 })();
 """#

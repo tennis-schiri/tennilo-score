@@ -39,7 +39,8 @@ for (const target of ['iPhone','Watch']) {
 const project = read('TENNILOScoreNative.xcodeproj/project.pbxproj');
 assert.match(project,/AppExtras.swift in iPhone Sources/);
 assert.match(project,/AppExtras.swift in Watch Sources/);
-assert.equal((project.match(/"MARKETING_VERSION" = "0\.4\.4"/g)||[]).length,4);
+assert.equal((project.match(/"MARKETING_VERSION" = "1\.0"/g)||[]).length,4);
+assert.equal((project.match(/"CURRENT_PROJECT_VERSION" = 59/g)||[]).length,4);
 const original = fs.readFileSync(path.join(root,'iPhone/DemoResources/index.html'));
 assert.equal(createHash('sha1').update('blob '+original.length+'\0').update(original).digest('hex'),'c2936177ce384ab72e784e287440ebf60d9b6912');
 console.log('Native intro, release history, both local guides and unchanged original demo verified.');

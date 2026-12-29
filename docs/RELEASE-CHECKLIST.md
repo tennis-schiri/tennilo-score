@@ -15,10 +15,12 @@ Bei jeder neuen Version vor dem Push auf main:
 - [ ] Buildstatus und TestFlight-Verfügbarkeit prüfen, sobald verfügbar.
 - [ ] Website manuell bereitstellen: https://github.com/tennis-schiri/tennilo-website/actions/workflows/deploy.yml
 
-Stand der Kurzanleitungen: 0.4.9, 20.12.2026.
+Stand der Kurzanleitungen: 1.0, 29.12.2026 (Release Candidate).
+
+Konkrete 1.0-Abnahme und vorbereitete App-Store-Texte: [RELEASE-1.0.md](RELEASE-1.0.md).
 
 Keine separaten App- und Website-Anleitungsstände pflegen.
 
 ## Geplante Funktion (zukünftiger Build)
 
-- [ ] iPhone Duo integrieren; Funktionsumfang und Zielbuild noch festlegen. Nicht Bestandteil von 0.4.9.
+- [ ] iPhone Duo integrieren; Funktionsumfang und Zielbuild noch festlegen. Nicht Bestandteil des Release Candidate 1.0.
